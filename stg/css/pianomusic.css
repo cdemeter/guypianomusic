@@ -1,0 +1,48 @@
+a:link,
+a:visited,
+a:hover,
+a:active {
+  text-decoration: none;
+}
+
+body {
+  background-color: rgb(227, 234, 249);
+}
+
+body,
+td {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  color: #000000;
+}
+#rcorners1 {
+  border-radius: 25px;
+  background: #73ad21;
+  padding: 20px;
+  width: 200px;
+  height: 150px;
+}
+
+img.bio-photo {
+  border-radius: 50%;
+  margin-left: -7px;
+}
+
+ul {
+  list-style-type: none;
+}
+
+li {
+  padding-bottom: 10px;
+}
+
+p.title {
+  font-weight: 800;
+}
+
+.currentPage {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  color: #000000;
+  font-weight: bold;
+}
