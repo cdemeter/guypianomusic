@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Tailwind 4 CSS-first theme: tokens declared here are auto-exposed as utilities
+ * (e.g. --color-gold => bg-gold, text-gold, border-gold; --font-display => font-display)
+ */
+@theme {
+  /* Brand colors */
+  --color-night:  #0E0E10;
+  --color-ivory:  #F5F1E8;
+  --color-gold:   #C7A36B;
+  --color-plum:   #5B2A4A;
+
+  /* Typography */
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans:    "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* Base globals — kept minimal here; richer styles arrive in Phase 2 (Layout/foundations). */
+html {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-night);
+  color: var(--color-ivory);
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
