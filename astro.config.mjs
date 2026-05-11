@@ -4,8 +4,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+// The build can be deployed at a sub-path by setting BASE_URL (e.g. "/stg/").
+// Defaults to "/" for production builds at the site root.
+const base = process.env.BASE_URL ?? '/';
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://guypianomusic.com',
+  base,
   integrations: [sitemap()],
 });
