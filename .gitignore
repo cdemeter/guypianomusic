@@ -2,7 +2,7 @@
 dist/
 .astro/
 
-# Dependencies (symlinked outside OneDrive; never tracked)
+# Dependencies
 node_modules/
 
 # Logs
@@ -10,6 +10,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+.pnpm-debug.log*
 
 # Environment
 .env
