@@ -1,0 +1,93 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const year = new Date().getFullYear();
+
+// Placeholder streaming links — real URLs come later when client provides them.
+const streaming = [
+  { name: 'Spotify',       icon: 'simple-icons:spotify',       href: '#' },
+  { name: 'Apple Music',   icon: 'simple-icons:applemusic',    href: '#' },
+  { name: 'Amazon Music',  icon: 'simple-icons:amazonmusic',   href: '#' },
+  { name: 'YouTube Music', icon: 'simple-icons:youtubemusic',  href: '#' },
+  { name: 'Tidal',         icon: 'simple-icons:tidal',         href: '#' },
+  { name: 'Deezer',        icon: 'simple-icons:deezer',        href: '#' },
+  { name: 'Bandcamp',      icon: 'simple-icons:bandcamp',      href: '#' },
+  { name: 'SoundCloud',    icon: 'simple-icons:soundcloud',    href: '#' },
+];
+
+const social = [
+  { name: 'Instagram', icon: 'simple-icons:instagram', href: '#' },
+  { name: 'YouTube',   icon: 'simple-icons:youtube',   href: '#' },
+];
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+---
+
+<footer class="mt-32 border-t border-ink/10 bg-night/50 backdrop-blur-sm">
+  <div class="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12 py-16">
+    <div class="grid gap-12 md:grid-cols-3">
+      <div>
+        <p class="font-display text-2xl text-primary">Guy Palazzolo</p>
+        <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+          Pianist · Composer · Educator. Music for the curious ear.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xs uppercase tracking-widest text-ink-muted mb-4">Listen</h3>
+        <ul class="flex flex-wrap gap-3">
+          {streaming.map((p) => (
+            <li>
+              <a
+                href={p.href}
+                aria-label={p.name}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-haze text-ink-muted hover:text-primary hover:bg-night ring-1 ring-inset ring-ink/10 transition-colors"
+              >
+                <Icon name={p.icon} class="h-4 w-4" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs uppercase tracking-widest text-ink-muted mb-4">Connect</h3>
+        <ul class="space-y-2 text-sm">
+          {social.map((p) => (
+            <li>
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 text-ink hover:text-primary"
+              >
+                <Icon name={p.icon} class="h-4 w-4" />
+                {p.name}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={resolve('/contact')} class="inline-flex items-center gap-2 text-ink hover:text-primary">
+              <Icon name="lucide:mail" class="h-4 w-4" />
+              Contact
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-8 border-t border-ink/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <p class="text-xs text-ink-muted">
+        © {year} Guy Palazzolo. All rights reserved.
+      </p>
+      <p class="text-xs text-ink-muted">
+        Crafted with care · Astro · TS · Tailwind
+      </p>
+    </div>
+  </div>
+</footer>

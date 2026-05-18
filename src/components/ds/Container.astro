@@ -1,0 +1,24 @@
+---
+/**
+ * Container — max-width wrapper with consistent horizontal padding.
+ * Use to constrain content widths and align them centrally on the page.
+ */
+interface Props {
+  /** Max width preset. `default` ≈ 64rem reading width; `wide` ≈ 80rem; `narrow` ≈ 48rem for prose. */
+  size?: 'narrow' | 'default' | 'wide';
+  /** Extra class names to merge. */
+  class?: string;
+}
+
+const { size = 'default', class: className = '' } = Astro.props;
+
+const sizeClass = {
+  narrow: 'max-w-3xl',
+  default: 'max-w-5xl',
+  wide: 'max-w-7xl',
+}[size];
+---
+
+<div class:list={['mx-auto w-full px-6 sm:px-8 lg:px-12', sizeClass, className]}>
+  <slot />
+</div>

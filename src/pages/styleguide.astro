@@ -1,0 +1,179 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Button from '../components/ds/Button.astro';
+import Tag from '../components/ds/Tag.astro';
+import Prose from '../components/ds/Prose.astro';
+import { Icon } from 'astro-icon/components';
+
+const colorTokens = [
+  { name: 'night',         hex: '#0B1226', note: 'background' },
+  { name: 'haze',          hex: '#1B1F3A', note: 'raised surface' },
+  { name: 'ink',           hex: '#EEF2FF', note: 'primary text' },
+  { name: 'ink-muted',     hex: '#A8B0CC', note: 'secondary text' },
+  { name: 'primary',       hex: '#A5C8FF', note: 'sky pastel — CTAs' },
+  { name: 'primary-soft',  hex: '#C9DDFF', note: 'primary lighter' },
+  { name: 'primary-deep',  hex: '#5E8FE0', note: 'primary hover/active' },
+  { name: 'secondary',     hex: '#C4B5FD', note: 'lavender pastel' },
+  { name: 'secondary-soft',hex: '#DACFFE', note: 'secondary lighter' },
+  { name: 'accent',        hex: '#7DEAD8', note: 'mint pastel' },
+  { name: 'accent-soft',   hex: '#B0F2E6', note: 'accent lighter' },
+  { name: 'rose',          hex: '#FBCFE8', note: 'rose pastel' },
+];
+---
+
+<Layout title="Style Guide" noindex>
+  <div class="py-20">
+    <Container>
+      <Tag tone="accent" class="mb-4">DS</Tag>
+      <Heading level={1} size="2xl">Style Guide</Heading>
+      <p class="mt-3 text-ink-muted max-w-2xl">
+        Living reference for tokens and components. Add this URL to your bookmarks
+        — it auto-updates as the DS grows.
+      </p>
+
+      <!-- ============ COLORS ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Color Tokens</Heading>
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {colorTokens.map((c) => (
+            <div class="rounded-xl bg-haze p-4 ring-1 ring-ink/10">
+              <div
+                class="h-20 w-full rounded-lg ring-1 ring-inset ring-ink/10"
+                style={`background:${c.hex}`}
+              />
+              <div class="mt-3 font-mono text-xs text-ink">--color-{c.name}</div>
+              <div class="mt-1 font-mono text-xs text-ink-muted">{c.hex}</div>
+              <div class="mt-1 text-xs text-ink-muted">{c.note}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ============ TYPOGRAPHY ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Typography</Heading>
+
+        <div class="mt-8 space-y-6 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10">
+          <Heading level={3} size="3xl">Display 3xl — Fraunces</Heading>
+          <Heading level={3} size="2xl">Display 2xl — Fraunces</Heading>
+          <Heading level={3} size="xl">Display xl — Fraunces</Heading>
+          <Heading level={3} size="lg">Display lg — Fraunces</Heading>
+          <Heading level={3} size="md">Display md — Fraunces</Heading>
+          <p class="font-sans text-base text-ink">Body — Inter Variable, regular weight, comfortable line height for reading.</p>
+          <p class="font-sans text-sm text-ink-muted">Small / muted — Inter Variable, smaller size.</p>
+        </div>
+      </section>
+
+      <!-- ============ BUTTONS ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Buttons</Heading>
+
+        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10 space-y-8">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">Variants</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <Button variant="primary">Primary</Button>
+              <Button variant="secondary">Secondary</Button>
+              <Button variant="accent">Accent</Button>
+              <Button variant="ghost">Ghost</Button>
+              <Button variant="outline">Outline</Button>
+              <Button variant="primary" disabled>Disabled</Button>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">Sizes</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <Button variant="primary" size="sm">Small</Button>
+              <Button variant="primary" size="md">Medium</Button>
+              <Button variant="primary" size="lg">Large</Button>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">With icons</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <Button variant="primary">
+                <Icon slot="leading" name="lucide:play" class="h-4 w-4" />
+                Listen
+              </Button>
+              <Button variant="outline">
+                Read more
+                <Icon slot="trailing" name="lucide:arrow-right" class="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" href="#" external>
+                <Icon slot="leading" name="simple-icons:spotify" class="h-4 w-4" />
+                Spotify
+                <Icon slot="trailing" name="lucide:external-link" class="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAGS ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Tags</Heading>
+        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10 flex flex-wrap gap-3">
+          <Tag tone="neutral">Neutral</Tag>
+          <Tag tone="primary">Primary</Tag>
+          <Tag tone="secondary">Secondary</Tag>
+          <Tag tone="accent">Accent</Tag>
+          <Tag tone="rose">Rose</Tag>
+          <Tag tone="primary" size="md">Medium size</Tag>
+        </div>
+      </section>
+
+      <!-- ============ PROSE ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Prose (long-form)</Heading>
+        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10">
+          <Prose>
+            <h2>A passage of considered prose</h2>
+            <p>
+              Music is a kind of <strong>counting</strong> — but counted in ways
+              that <em>matter</em>. The pianist's job is to make the math invisible.
+            </p>
+            <h3>What you'll find here</h3>
+            <ul>
+              <li>Original compositions</li>
+              <li>Live performance recordings</li>
+              <li>Lessons for every level</li>
+            </ul>
+            <blockquote>
+              "Music is the silence between the notes." — sometimes attributed to Debussy.
+            </blockquote>
+            <p>Inline <code>code</code> looks like this. <a href="#">Links</a> are subtle and warm.</p>
+          </Prose>
+        </div>
+      </section>
+
+      <!-- ============ ICONS ============ -->
+      <section class="mt-20 mb-10">
+        <Heading level={2} size="lg" tone="primary">Icons (Lucide + Simple Icons)</Heading>
+        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10">
+          <div class="grid grid-cols-4 sm:grid-cols-8 gap-6 text-ink-muted">
+            <Icon name="lucide:play" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:pause" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:arrow-right" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:external-link" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:menu" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:mail" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:calendar" class="h-6 w-6 mx-auto" />
+            <Icon name="lucide:music" class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:spotify"      class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:applemusic"   class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:youtubemusic" class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:tidal"        class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:bandcamp"     class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:soundcloud"   class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:instagram"    class="h-6 w-6 mx-auto" />
+            <Icon name="simple-icons:youtube"      class="h-6 w-6 mx-auto" />
+          </div>
+        </div>
+      </section>
+    </Container>
+  </div>
+</Layout>

@@ -1,0 +1,28 @@
+---
+/**
+ * ScrollShift — nudges background hue/position as the user scrolls.
+ * Uses native CSS scroll-driven animations (Chromium 115+, Safari TP, Firefox flagged).
+ * Falls back to no-op in unsupported browsers (graceful degradation).
+ */
+---
+
+<style is:global>
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-shift {
+      from { filter: hue-rotate(0deg);   }
+      to   { filter: hue-rotate(-12deg); }
+    }
+    .mesh-gradient {
+      animation:
+        mesh-drift 40s var(--ease-in-out) infinite alternate,
+        scroll-shift linear both;
+      animation-timeline: scroll();
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mesh-gradient {
+      animation: none !important;
+    }
+  }
+</style>

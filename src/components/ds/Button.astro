@@ -1,0 +1,73 @@
+---
+/**
+ * Button — primary action element. Renders as <a> when `href` is set, else <button>.
+ * Patterns borrowed from shadcn's variant API; styled with our pastel tokens.
+ */
+interface Props {
+  variant?: 'primary' | 'secondary' | 'accent' | 'ghost' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  /** External link? Adds target=_blank + rel and chevron icon visually (caller renders icon). */
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  external = false,
+  class: className = '',
+} = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 font-sans font-medium ' +
+  'transition-[background,color,transform,box-shadow] duration-200 ' +
+  'rounded-full select-none whitespace-nowrap ' +
+  'disabled:opacity-50 disabled:pointer-events-none ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+const variants: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'bg-primary text-night hover:bg-primary-soft hover:-translate-y-0.5 ' +
+    'shadow-glow active:translate-y-0',
+  secondary:
+    'bg-secondary text-night hover:bg-secondary-soft hover:-translate-y-0.5 active:translate-y-0',
+  accent:
+    'bg-accent text-night hover:bg-accent-soft hover:-translate-y-0.5 active:translate-y-0',
+  ghost:
+    'bg-transparent text-ink hover:bg-haze hover:text-primary',
+  outline:
+    'bg-transparent text-ink ring-1 ring-inset ring-ink/30 hover:ring-primary hover:text-primary',
+};
+
+const sizes: Record<NonNullable<Props['size']>, string> = {
+  sm: 'h-9 px-4 text-sm',
+  md: 'h-11 px-6 text-base',
+  lg: 'h-14 px-8 text-lg',
+};
+
+const classes = [base, variants[variant], sizes[size], className];
+const Tag = href ? 'a' : 'button';
+
+const externalAttrs = external && href
+  ? { target: '_blank', rel: 'noopener noreferrer' }
+  : {};
+---
+
+<Tag
+  class:list={classes}
+  href={href}
+  type={!href ? type : undefined}
+  disabled={!href ? disabled : undefined}
+  aria-disabled={href && disabled ? 'true' : undefined}
+  {...externalAttrs}
+>
+  <slot name="leading" />
+  <slot />
+  <slot name="trailing" />
+</Tag>

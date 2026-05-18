@@ -1,0 +1,61 @@
+---
+/**
+ * SEO — per-page <head> meta. Renders title, description, OpenGraph, Twitter,
+ * canonical URL, and JSON-LD structured data (MusicGroup/Person).
+ */
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute or relative URL for the social-share image. */
+  image?: string;
+  /** Override the canonical URL if needed. */
+  canonical?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Guy Palazzolo — pianist, composer, and educator. Listen, watch, book lessons, and explore live performances.',
+  image = '/og-default.jpg',
+  canonical,
+  noindex = false,
+} = Astro.props;
+
+const siteName = 'Guy Palazzolo';
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} — Pianist · Composer · Educator`;
+
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const canonicalUrl = canonical ?? url;
+const imageUrl = new URL(image, Astro.site).toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Guy Palazzolo',
+  url: Astro.site?.toString(),
+  jobTitle: 'Pianist, Composer, Educator',
+  description,
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex,nofollow" />}
+
+<!-- OpenGraph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={imageUrl} />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<!-- JSON-LD -->
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

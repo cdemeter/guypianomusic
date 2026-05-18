@@ -1,33 +1,99 @@
 @import "tailwindcss";
 
-/* Tailwind 4 CSS-first theme: tokens declared here are auto-exposed as utilities
- * (e.g. --color-gold => bg-gold, text-gold, border-gold; --font-display => font-display)
- */
-@theme {
-  /* Brand colors */
-  --color-night:  #0E0E10;
-  --color-ivory:  #F5F1E8;
-  --color-gold:   #C7A36B;
-  --color-plum:   #5B2A4A;
+/* Variable fonts are imported via JS in src/layouts/Layout.astro
+ * (not @import here, because Vite's asset pipeline needs JS imports to copy the woff2 files). */
 
-  /* Typography */
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans:    "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+/* ---------------------------------------------------------------------------
+ * Tailwind 4 CSS-first theme.
+ * Tokens declared here are auto-exposed as utility classes:
+ *   --color-primary       => bg-primary, text-primary, border-primary
+ *   --font-display        => font-display
+ *   --shadow-soft         => shadow-soft
+ *   --radius-xl           => rounded-xl
+ * ------------------------------------------------------------------------- */
+@theme {
+  /* ============ COLORS (cool pastels on midnight indigo) ============ */
+  --color-night:        #0B1226;   /* deep midnight background */
+  --color-haze:         #1B1F3A;   /* raised surface (cards) */
+  --color-ink:          #EEF2FF;   /* primary text on dark */
+  --color-ink-muted:    #A8B0CC;   /* secondary text */
+
+  --color-primary:      #A5C8FF;   /* sky pastel — CTAs, key accents */
+  --color-primary-soft: #C9DDFF;   /* lighter variant */
+  --color-primary-deep: #5E8FE0;   /* deeper variant for hover/active */
+
+  --color-secondary:    #C4B5FD;   /* lavender pastel */
+  --color-secondary-soft:#DACFFE;
+  --color-secondary-deep:#8A75D8;
+
+  --color-accent:       #7DEAD8;   /* mint pastel — highlights / success */
+  --color-accent-soft:  #B0F2E6;
+  --color-accent-deep:  #3FB7A2;
+
+  --color-rose:         #FBCFE8;   /* rose pastel — emphasis / hover */
+  --color-rose-deep:    #E18BC0;
+
+  /* ============ TYPOGRAPHY ============ */
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans:    "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* ============ RADII ============ */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  24px;
+  --radius-full: 9999px;
+
+  /* ============ SHADOWS ============ */
+  --shadow-soft:  0 4px 24px -8px rgba(11,18,38,0.6);
+  --shadow-glow:  0 0 32px -8px rgba(165,200,255,0.45);
+  --shadow-card:  0 8px 32px -12px rgba(0,0,0,0.55);
+
+  /* ============ MOTION ============ */
+  --duration-fast:   150ms;
+  --duration-normal: 250ms;
+  --duration-slow:   500ms;
+  --ease-out-quart:  cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out:     cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Base globals — kept minimal here; richer styles arrive in Phase 2 (Layout/foundations). */
+/* ---------------------------------------------------------------------------
+ * Base globals (kept lean — component-specific styles live in components).
+ * ------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
 html {
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11"; /* tasteful Inter alternates */
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--color-night);
-  color: var(--color-ivory);
+  color: var(--color-ink);
   margin: 0;
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
 }
 
+/* Focus rings — visible only when navigating by keyboard. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Selection color matches the pastel vibe. */
+::selection {
+  background: var(--color-primary);
+  color: var(--color-night);
+}
+
+/* Respect user's reduced-motion preference everywhere. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

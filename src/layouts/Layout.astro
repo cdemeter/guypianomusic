@@ -1,0 +1,47 @@
+---
+import '@fontsource-variable/fraunces/index.css';
+import '@fontsource-variable/inter/index.css';
+import '../styles/global.css';
+import SEO from '../components/app/SEO.astro';
+import Nav from '../components/app/Nav.astro';
+import Footer from '../components/app/Footer.astro';
+import MeshGradient from '../components/bg/MeshGradient.astro';
+import FilmGrain from '../components/bg/FilmGrain.astro';
+import ScrollShift from '../components/bg/ScrollShift.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  /** Hide the global Nav/Footer (useful for landing/marketing variants). */
+  bare?: boolean;
+}
+
+const { title, description, image, noindex, bare = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#0B1226" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <SEO title={title} description={description} image={image} noindex={noindex} />
+  </head>
+  <body class="font-sans min-h-screen flex flex-col">
+    <MeshGradient />
+    <FilmGrain />
+    <ScrollShift />
+
+    {!bare && <Nav />}
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    {!bare && <Footer />}
+  </body>
+</html>
