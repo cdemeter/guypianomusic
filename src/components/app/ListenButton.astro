@@ -1,13 +1,11 @@
 ---
 /**
- * ListenButton — themed CTA with a small piano-piece of personality:
- *   1. Press feel (:active)          → button moves down 2px + slightly scales, no shadow at moment of press.
- *   2. Right-side bulge on click     → transform-origin: left center so the right pill end stretches outward briefly.
- *   3. Musical notes float out       → 4–5 notes (♪♫♩♬) spawn from the right edge, randomized angles + distances.
- *
- * Honors prefers-reduced-motion (skips bulge + notes, keeps press feel intact).
- *
- * Composes the base Button so all base props are passed through.
+ * ListenButton — themed CTA.
+ * Kept: the piano-key "plunk" press feel (pure CSS :active transform).
+ *       Snappy, repeatable on every click — no JS state to get stuck.
+ * Removed: the speaker port, bulge animation, and note-spawning. Those were
+ *          flaky on repeat clicks. We can revisit musical flourish later from
+ *          a cleaner baseline.
  */
 import { Icon } from 'astro-icon/components';
 
@@ -27,168 +25,40 @@ const resolve = (path: string) => {
 };
 ---
 
-<span class="listen-btn-wrap relative inline-block">
-  <a
-    href={resolve(href)}
-    data-listen-btn
-    class:list={[
-      'listen-btn',
-      'inline-flex items-center justify-center gap-2 font-sans font-medium',
-      'rounded-full select-none whitespace-nowrap',
-      'bg-primary text-night shadow-glow',
-      'transition-[transform,box-shadow,background] duration-200',
-      'hover:bg-primary-soft',
-      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-      size === 'sm' && 'h-9 px-4 text-sm',
-      size === 'md' && 'h-11 px-6 text-base',
-      size === 'lg' && 'h-14 px-8 text-lg',
-      className,
-    ]}
-  >
-    <slot>
-      Listen
-      <Icon name="lucide:volume-2" class="h-5 w-5" />
-    </slot>
-    {/* Speaker "port" — a visible dark cavity that opens at the right edge
-        during click animation. Notes emerge through it. */}
-    <span class="speaker-port" aria-hidden="true"></span>
-  </a>
-  <span class="notes-overlay absolute inset-0 pointer-events-none overflow-visible" aria-hidden="true"></span>
-</span>
+<a
+  href={resolve(href)}
+  class:list={[
+    'listen-btn',
+    'inline-flex items-center justify-center gap-2 font-sans font-medium',
+    'rounded-full select-none whitespace-nowrap',
+    'bg-primary text-night shadow-glow',
+    'transition-[background,transform,box-shadow] duration-200',
+    'hover:bg-primary-soft hover:-translate-y-0.5',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+    size === 'sm' && 'h-9 px-4 text-sm',
+    size === 'md' && 'h-11 px-6 text-base',
+    size === 'lg' && 'h-14 px-8 text-lg',
+    className,
+  ]}
+>
+  <slot>
+    Listen
+    <Icon name="lucide:volume-2" class="h-5 w-5" />
+  </slot>
+</a>
 
 <style>
-  .listen-btn {
-    position: relative;
-    transform-origin: left center;
-    overflow: visible;
-  }
-
-  /* Piano-key press: snappy 80ms. */
+  /* Piano-key plunk: snappy press-down on every click. Pure CSS,
+     so there's no animation state to wedge on subsequent clicks. */
   .listen-btn:active {
-    transform: translateY(2px) scale(0.99);
-    box-shadow: 0 0 0 rgba(0,0,0,0);
+    transform: translateY(2px) scale(0.985);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
     transition-duration: 80ms;
   }
 
-  /* Speaker port: positioned at the right end of the pill,
-     hidden by default; JS animates it via Web Animations API. */
-  .speaker-port {
-    position: absolute;
-    top: 50%;
-    right: 10px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at center,
-      var(--color-night) 35%,
-      color-mix(in oklab, var(--color-night) 70%, transparent) 65%,
-      transparent 100%
-    );
-    transform: translateY(-50%) scale(0);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform, opacity;
-  }
-
-  /* Notes: positioned absolutely by JS at the right edge of the wrapper. */
-  .notes-overlay :global(.note) {
-    position: absolute;
-    top: 50%;
-    right: -10px;
-    transform: translateY(-50%);
-    color: var(--color-primary);
-    text-shadow: 0 0 10px color-mix(in oklab, var(--color-primary) 60%, transparent);
-    font-family: var(--font-sans);
-    will-change: transform, opacity;
-    pointer-events: none;
-  }
-
-  /* Reduced motion: skip the bulge animation. JS skips note spawning + port too. */
   @media (prefers-reduced-motion: reduce) {
     .listen-btn:active {
       transform: none;
     }
   }
 </style>
-
-<script>
-  type Vec2 = { x: number; y: number };
-
-  const NOTE_SYMBOLS = ['♪', '♫', '♩', '♬', '𝅘𝅥'];
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const buttons = document.querySelectorAll<HTMLAnchorElement>('[data-listen-btn]');
-
-  buttons.forEach((btn) => {
-    const wrap = btn.closest('.listen-btn-wrap');
-    const overlay = wrap?.querySelector<HTMLElement>('.notes-overlay');
-    if (!wrap || !overlay) return;
-
-    const port = btn.querySelector<HTMLElement>('.speaker-port');
-
-    btn.addEventListener('click', () => {
-      if (reducedMotion) return;
-
-      // ---- Bulge: scaleX with transform-origin: left center -> right pill end pushes out
-      btn.animate(
-        [
-          { transform: 'scaleX(1) translateY(0)' },
-          { transform: 'scaleX(1.14) translateY(0)', offset: 0.40 },
-          { transform: 'scaleX(1) translateY(0)' },
-        ],
-        { duration: 420, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' },
-      );
-
-      // ---- Speaker port: opens (a visible "hole") then closes; notes fly through it
-      if (port) {
-        port.animate(
-          [
-            { transform: 'translateY(-50%) scale(0)', opacity: 0 },
-            { transform: 'translateY(-50%) scale(1.8)', opacity: 1, offset: 0.30 },
-            { transform: 'translateY(-50%) scale(2.2)', opacity: 0.85, offset: 0.55 },
-            { transform: 'translateY(-50%) scale(0)', opacity: 0 },
-          ],
-          { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
-        );
-      }
-
-      // ---- Spawn notes from right edge
-      const COUNT = 4;
-      for (let i = 0; i < COUNT; i++) {
-        const note = document.createElement('span');
-        note.className = 'note';
-        note.textContent = NOTE_SYMBOLS[Math.floor(Math.random() * NOTE_SYMBOLS.length)];
-        note.style.fontSize = `${16 + Math.random() * 12}px`;
-        overlay.appendChild(note);
-
-        const angleDeg = -20 - Math.random() * 50;          // up-and-right
-        const distance = 70 + Math.random() * 50;
-        const rad = (angleDeg * Math.PI) / 180;
-        const end: Vec2 = {
-          x: Math.cos(rad) * distance,
-          y: Math.sin(rad) * distance,
-        };
-        const rotateEnd = (Math.random() * 30 - 15).toFixed(1);
-
-        const anim = note.animate(
-          [
-            { transform: 'translate(0, -50%) rotate(0deg)', opacity: 0 },
-            { transform: 'translate(10px, -50%) rotate(0deg)', opacity: 1, offset: 0.15 },
-            {
-              transform: `translate(${end.x}px, calc(-50% + ${end.y}px)) rotate(${rotateEnd}deg)`,
-              opacity: 0,
-            },
-          ],
-          {
-            duration: 900 + i * 90,
-            easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
-            fill: 'forwards',
-          },
-        );
-        anim.onfinish = () => note.remove();
-      }
-    });
-  });
-</script>
