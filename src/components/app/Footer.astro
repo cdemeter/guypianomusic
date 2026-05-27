@@ -3,10 +3,11 @@ import { Icon } from 'astro-icon/components';
 
 const year = new Date().getFullYear();
 
-// Smart link (Odesli / song.link) — "Listen everywhere" CTA.
-// Currently points to "Moon River" by Guy Palazzolo (Spotify + Pandora found via Odesli).
-// Swap to a Songwhip URL or different track URL by editing this constant.
-const SMART_LINK = 'https://song.link/s/43NRmJO88FtyVkFu5avqd9';
+// Smart link (Odesli / album.link) — "Listen everywhere" CTA.
+// Currently points to Guy Palazzolo's album "The Way We Were" (2006).
+// To swap: paste any streaming URL (Spotify / Apple Music / etc.) into
+// songwhip.com or song.link to generate a new smart link, then replace below.
+const SMART_LINK = 'https://album.link/us/i/214826074';
 
 // Placeholder streaming links — real URLs come later when client provides them.
 const streaming = [
