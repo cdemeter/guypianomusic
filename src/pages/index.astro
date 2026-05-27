@@ -5,6 +5,7 @@ import Heading from '../components/ds/Heading.astro';
 import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
 import ListenButton from '../components/app/ListenButton.astro';
+import { Icon } from 'astro-icon/components';
 
 const resolve = (path: string) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -27,8 +28,9 @@ const resolve = (path: string) => {
       </p>
 
       <div class="mt-10 flex flex-wrap items-center gap-4">
-        <ListenButton href="/music" size="lg" />
+        <ListenButton href="#" size="lg" />
         <Button href={resolve('/lessons')} variant="outline" size="lg">
+          <Icon slot="leading" name="lucide:calendar" class="h-5 w-5" />
           Book a lesson
         </Button>
       </div>

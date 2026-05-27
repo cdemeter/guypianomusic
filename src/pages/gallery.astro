@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Button from '../components/ds/Button.astro';
+import Tag from '../components/ds/Tag.astro';
+import { Icon } from 'astro-icon/components';
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+---
+
+<Layout
+  title="Gallery"
+  description="Photographs and videos of Guy Palazzolo — performances, sessions, behind-the-scenes."
+>
+  <section class="pt-24 pb-32 sm:pt-32">
+    <Container>
+      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+
+      <Heading level={1} size="3xl" tone="primary">
+        Gallery
+      </Heading>
+
+      <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
+        Photographs and video highlights with a lightbox view will land here.
+        The real page arrives in
+        <span class="text-accent font-medium">Phase 5</span> with responsive
+        images via Astro's image pipeline.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <Button href={resolve('/')} variant="outline" size="md">
+          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
+          Back home
+        </Button>
+      </div>
+
+      <hr class="mt-16 border-ink/10" />
+
+      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
+        Stub page · /gallery
+      </p>
+    </Container>
+  </section>
+</Layout>

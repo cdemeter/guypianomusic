@@ -17,7 +17,7 @@ interface Props {
   class?: string;
 }
 
-const { href = '/music', size = 'lg', class: className = '' } = Astro.props;
+const { href = '#', size = 'lg', class: className = '' } = Astro.props;
 
 // Resolve respecting BASE_URL (so /stg/ subdir works).
 const resolve = (path: string) => {
@@ -49,27 +49,53 @@ const resolve = (path: string) => {
       Listen
       <Icon name="lucide:volume-2" class="h-5 w-5" />
     </slot>
+    {/* Speaker "port" — a visible dark cavity that opens at the right edge
+        during click animation. Notes emerge through it. */}
+    <span class="speaker-port" aria-hidden="true"></span>
   </a>
   <span class="notes-overlay absolute inset-0 pointer-events-none overflow-visible" aria-hidden="true"></span>
 </span>
 
 <style>
-  /* Piano-key press: snappy 80ms. Anchored to the LEFT so the bulge animation
-     (which uses transform-origin: left center) is consistent. */
   .listen-btn {
+    position: relative;
     transform-origin: left center;
+    overflow: visible;
   }
+
+  /* Piano-key press: snappy 80ms. */
   .listen-btn:active {
     transform: translateY(2px) scale(0.99);
-    box-shadow: 0 0 0 rgba(0,0,0,0); /* shadow flattens — pressed-down feel */
+    box-shadow: 0 0 0 rgba(0,0,0,0);
     transition-duration: 80ms;
+  }
+
+  /* Speaker port: positioned at the right end of the pill,
+     hidden by default; JS animates it via Web Animations API. */
+  .speaker-port {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at center,
+      var(--color-night) 35%,
+      color-mix(in oklab, var(--color-night) 70%, transparent) 65%,
+      transparent 100%
+    );
+    transform: translateY(-50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
   }
 
   /* Notes: positioned absolutely by JS at the right edge of the wrapper. */
   .notes-overlay :global(.note) {
     position: absolute;
     top: 50%;
-    right: -8px;
+    right: -10px;
     transform: translateY(-50%);
     color: var(--color-primary);
     text-shadow: 0 0 10px color-mix(in oklab, var(--color-primary) 60%, transparent);
@@ -78,7 +104,7 @@ const resolve = (path: string) => {
     pointer-events: none;
   }
 
-  /* Reduced motion: skip the bulge animation (CSS-driven). JS skips note spawning too. */
+  /* Reduced motion: skip the bulge animation. JS skips note spawning + port too. */
   @media (prefers-reduced-motion: reduce) {
     .listen-btn:active {
       transform: none;
@@ -100,18 +126,33 @@ const resolve = (path: string) => {
     const overlay = wrap?.querySelector<HTMLElement>('.notes-overlay');
     if (!wrap || !overlay) return;
 
+    const port = btn.querySelector<HTMLElement>('.speaker-port');
+
     btn.addEventListener('click', () => {
       if (reducedMotion) return;
 
-      // ---- Bulge: scale-x with transform-origin: left center -> right side pushes out
+      // ---- Bulge: scaleX with transform-origin: left center -> right pill end pushes out
       btn.animate(
         [
           { transform: 'scaleX(1) translateY(0)' },
-          { transform: 'scaleX(1.06) translateY(0)', offset: 0.35 },
+          { transform: 'scaleX(1.14) translateY(0)', offset: 0.40 },
           { transform: 'scaleX(1) translateY(0)' },
         ],
-        { duration: 320, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' },
+        { duration: 420, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' },
       );
+
+      // ---- Speaker port: opens (a visible "hole") then closes; notes fly through it
+      if (port) {
+        port.animate(
+          [
+            { transform: 'translateY(-50%) scale(0)', opacity: 0 },
+            { transform: 'translateY(-50%) scale(1.8)', opacity: 1, offset: 0.30 },
+            { transform: 'translateY(-50%) scale(2.2)', opacity: 0.85, offset: 0.55 },
+            { transform: 'translateY(-50%) scale(0)', opacity: 0 },
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+        );
+      }
 
       // ---- Spawn notes from right edge
       const COUNT = 4;
