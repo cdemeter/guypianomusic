@@ -38,7 +38,10 @@ const resolve = (path: string) => {
 
       <div>
         <h3 class="text-xs uppercase tracking-widest text-ink-muted mb-4">Listen</h3>
-        <ul class="flex flex-wrap gap-3">
+        {/* 8 streaming services. Grid keeps rows even at every breakpoint:
+            mobile: 4 cols  → 2 rows of 4
+            tablet+: 8 cols → 1 row of 8 */}
+        <ul class="grid grid-cols-4 sm:grid-cols-8 gap-3 max-w-xs">
           {streaming.map((p) => (
             <li>
               <a

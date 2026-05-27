@@ -5,6 +5,7 @@ import Heading from '../components/ds/Heading.astro';
 import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
 import Prose from '../components/ds/Prose.astro';
+import ListenButton from '../components/app/ListenButton.astro';
 import { Icon } from 'astro-icon/components';
 
 const colorTokens = [
@@ -110,6 +111,19 @@ const colorTokens = [
               </Button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ============ LISTEN BUTTON ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Listen Button — piano-themed CTA</Heading>
+        <p class="mt-2 text-sm text-ink-muted max-w-2xl">
+          Click it. Watch the right side bulge, feel the press, and see the notes float out.
+        </p>
+        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10 flex flex-wrap items-center gap-6">
+          <ListenButton size="sm" />
+          <ListenButton size="md" />
+          <ListenButton size="lg" />
         </div>
       </section>
 

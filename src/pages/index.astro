@@ -4,7 +4,7 @@ import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
 import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import ListenButton from '../components/app/ListenButton.astro';
 
 const resolve = (path: string) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -26,11 +26,8 @@ const resolve = (path: string) => {
         and lessons for every level — from first chord to concert stage.
       </p>
 
-      <div class="mt-10 flex flex-wrap gap-4">
-        <Button href={resolve('/music')} variant="primary" size="lg">
-          Listen
-          <Icon slot="trailing" name="lucide:arrow-right" class="h-5 w-5" />
-        </Button>
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <ListenButton href="/music" size="lg" />
         <Button href={resolve('/lessons')} variant="outline" size="lg">
           Book a lesson
         </Button>
