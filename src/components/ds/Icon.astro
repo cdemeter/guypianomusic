@@ -1,0 +1,64 @@
+---
+/**
+ * Icon — thin DS wrapper around `astro-icon/components` Icon.
+ *
+ * Why wrap?
+ *   - Standardize sizing via `size` prop (no more h-4 w-4 sprinkled around).
+ *   - Standardize tone via `tone` prop (pulls from our color tokens).
+ *   - Bake in correct a11y defaults: decorative icons get aria-hidden,
+ *     meaningful icons require a `label` and get role="img" + aria-label.
+ *   - `name` accepts any icon string the underlying astro-icon understands,
+ *     e.g. "lucide:play", "simple-icons:spotify".
+ *
+ * Examples:
+ *   <Icon name="lucide:calendar" />                    // decorative, h-5/w-5
+ *   <Icon name="lucide:menu" size="lg" tone="primary" label="Open menu" />
+ */
+import { Icon as AstroIcon } from 'astro-icon/components';
+
+interface Props {
+  /** Iconify name, e.g. "lucide:play" or "simple-icons:spotify". */
+  name: string;
+  /** Visual size. Defaults to "md" (h-5 w-5). */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  /** Color tone token. Omit to inherit current text color. */
+  tone?: 'ink' | 'ink-muted' | 'primary' | 'secondary' | 'accent' | 'rose';
+  /**
+   * Accessible label. Supplying this exposes the icon to assistive tech
+   * as role="img" with the given aria-label. If omitted, the icon is
+   * marked aria-hidden (decorative).
+   */
+  label?: string;
+  /** Extra classes appended after size/tone classes. */
+  class?: string;
+}
+
+const { name, size = 'md', tone, label, class: className = '' } = Astro.props;
+
+const sizeClass: Record<NonNullable<Props['size']>, string> = {
+  xs: 'h-3 w-3',
+  sm: 'h-4 w-4',
+  md: 'h-5 w-5',
+  lg: 'h-6 w-6',
+  xl: 'h-8 w-8',
+  '2xl': 'h-12 w-12',
+};
+
+const toneClass: Record<NonNullable<Props['tone']>, string> = {
+  'ink':        'text-ink',
+  'ink-muted':  'text-ink-muted',
+  'primary':    'text-primary',
+  'secondary':  'text-secondary',
+  'accent':     'text-accent',
+  'rose':       'text-rose',
+};
+
+---
+
+<AstroIcon
+  name={name}
+  class:list={[sizeClass[size], tone && toneClass[tone], className]}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+/>

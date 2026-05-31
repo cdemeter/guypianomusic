@@ -1,5 +1,5 @@
 ---
-import { Icon } from 'astro-icon/components';
+import Icon from '../ds/Icon.astro';
 
 const year = new Date().getFullYear();
 
@@ -52,9 +52,9 @@ const resolve = (path: string) => {
           rel="noopener noreferrer"
           class="inline-flex items-center gap-2 mb-5 text-sm font-medium text-primary hover:text-primary-soft transition-colors"
         >
-          <Icon name="lucide:volume-2" class="h-4 w-4" />
+          <Icon name="lucide:volume-2" size="sm" />
           Listen everywhere
-          <Icon name="lucide:external-link" class="h-3.5 w-3.5" />
+          <Icon name="lucide:external-link" size="xs" />
         </a>
 
         <p class="text-xs text-ink-muted mb-3">Or pick your platform:</p>
@@ -71,7 +71,7 @@ const resolve = (path: string) => {
                 rel="noopener noreferrer"
                 class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-haze text-ink-muted hover:text-primary hover:bg-night ring-1 ring-inset ring-ink/10 transition-colors"
               >
-                <Icon name={p.icon} class="h-4 w-4" />
+                <Icon name={p.icon} size="sm" />
               </a>
             </li>
           ))}
@@ -89,14 +89,14 @@ const resolve = (path: string) => {
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-2 text-ink hover:text-primary"
               >
-                <Icon name={p.icon} class="h-4 w-4" />
+                <Icon name={p.icon} size="sm" />
                 {p.name}
               </a>
             </li>
           ))}
           <li>
             <a href={resolve('/contact')} class="inline-flex items-center gap-2 text-ink hover:text-primary">
-              <Icon name="lucide:mail" class="h-4 w-4" />
+              <Icon name="lucide:mail" size="sm" />
               Contact
             </a>
           </li>

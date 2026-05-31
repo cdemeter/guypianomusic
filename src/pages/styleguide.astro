@@ -6,7 +6,8 @@ import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
 import Prose from '../components/ds/Prose.astro';
 import ListenButton from '../components/app/ListenButton.astro';
-import { Icon } from 'astro-icon/components';
+import BookLessonButton from '../components/app/BookLessonButton.astro';
+import Icon from '../components/ds/Icon.astro';
 
 const colorTokens = [
   { name: 'night',         hex: '#0B1226', note: 'background' },
@@ -242,17 +243,17 @@ const spacing = [1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 32];
             <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">With icons</p>
             <div class="flex flex-wrap items-center gap-3">
               <Button variant="primary">
-                <Icon slot="leading" name="lucide:play" class="h-4 w-4" />
+                <Icon slot="leading" name="lucide:play" size="sm" />
                 Listen
               </Button>
               <Button variant="outline">
                 Read more
-                <Icon slot="trailing" name="lucide:arrow-right" class="h-4 w-4" />
+                <Icon slot="trailing" name="lucide:arrow-right" size="sm" />
               </Button>
               <Button variant="ghost" href="#" external>
-                <Icon slot="leading" name="simple-icons:spotify" class="h-4 w-4" />
+                <Icon slot="leading" name="simple-icons:spotify" size="sm" />
                 Spotify
-                <Icon slot="trailing" name="lucide:external-link" class="h-4 w-4" />
+                <Icon slot="trailing" name="lucide:external-link" size="sm" />
               </Button>
             </div>
           </div>
@@ -263,12 +264,26 @@ const spacing = [1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 32];
       <section class="mt-20">
         <Heading level={2} size="lg" tone="primary">Listen Button — piano-themed CTA</Heading>
         <p class="mt-2 text-sm text-ink-muted max-w-2xl">
-          Click it. Watch the right side bulge, feel the press, and see the notes float out.
+          Hover for the light key-press; click to shatter the pill into pieces while
+          notes float out, then navigate.
         </p>
         <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10 flex flex-wrap items-center gap-6">
           <ListenButton size="sm" />
           <ListenButton size="md" />
           <ListenButton size="lg" />
+        </div>
+      </section>
+
+      <!-- ============ BOOK LESSON BUTTON ============ -->
+      <section class="mt-20">
+        <Heading level={2} size="lg" tone="primary">Book Lesson Button — spin CTA</Heading>
+        <p class="mt-2 text-sm text-ink-muted max-w-2xl">
+          Click for a full 360° horizontal spin (Y-axis), landing facing forward, then navigate.
+        </p>
+        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10 flex flex-wrap items-center gap-6">
+          <BookLessonButton size="sm" />
+          <BookLessonButton size="md" />
+          <BookLessonButton size="lg" />
         </div>
       </section>
 
@@ -311,25 +326,58 @@ const spacing = [1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 32];
 
       <!-- ============ ICONS ============ -->
       <section class="mt-20 mb-10">
-        <Heading level={2} size="lg" tone="primary">Icons (Lucide + Simple Icons)</Heading>
-        <div class="mt-8 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10">
-          <div class="grid grid-cols-4 sm:grid-cols-8 gap-6 text-ink-muted">
-            <Icon name="lucide:play" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:pause" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:arrow-right" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:external-link" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:menu" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:mail" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:calendar" class="h-6 w-6 mx-auto" />
-            <Icon name="lucide:music" class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:spotify"      class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:applemusic"   class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:youtubemusic" class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:tidal"        class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:bandcamp"     class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:soundcloud"   class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:instagram"    class="h-6 w-6 mx-auto" />
-            <Icon name="simple-icons:youtube"      class="h-6 w-6 mx-auto" />
+        <Heading level={2} size="lg" tone="primary">Icons — DS wrapper</Heading>
+        <p class="mt-2 text-sm text-ink-muted max-w-2xl">
+          Use <code class="font-mono text-xs">&lt;Icon name="…" size="…" tone="…" /&gt;</code>.
+          Decorative icons are aria-hidden by default; provide a <code class="font-mono text-xs">label</code> prop
+          to expose as <code class="font-mono text-xs">role="img"</code>.
+        </p>
+
+        <div class="mt-8 space-y-6 rounded-xl bg-haze/60 p-8 ring-1 ring-ink/10">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">Size scale</p>
+            <div class="flex items-end gap-6 text-ink">
+              <div class="text-center"><Icon name="lucide:music" size="xs"  /><div class="mt-2 font-mono text-[10px] text-ink-muted">xs</div></div>
+              <div class="text-center"><Icon name="lucide:music" size="sm"  /><div class="mt-2 font-mono text-[10px] text-ink-muted">sm</div></div>
+              <div class="text-center"><Icon name="lucide:music" size="md"  /><div class="mt-2 font-mono text-[10px] text-ink-muted">md</div></div>
+              <div class="text-center"><Icon name="lucide:music" size="lg"  /><div class="mt-2 font-mono text-[10px] text-ink-muted">lg</div></div>
+              <div class="text-center"><Icon name="lucide:music" size="xl"  /><div class="mt-2 font-mono text-[10px] text-ink-muted">xl</div></div>
+              <div class="text-center"><Icon name="lucide:music" size="2xl" /><div class="mt-2 font-mono text-[10px] text-ink-muted">2xl</div></div>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">Tones</p>
+            <div class="flex items-center gap-6">
+              <Icon name="lucide:volume-2" size="lg" tone="ink" />
+              <Icon name="lucide:volume-2" size="lg" tone="ink-muted" />
+              <Icon name="lucide:volume-2" size="lg" tone="primary" />
+              <Icon name="lucide:volume-2" size="lg" tone="secondary" />
+              <Icon name="lucide:volume-2" size="lg" tone="accent" />
+              <Icon name="lucide:volume-2" size="lg" tone="rose" />
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">Library sample</p>
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-6 text-ink-muted text-center">
+              <Icon name="lucide:play" size="lg" class="mx-auto" />
+              <Icon name="lucide:pause" size="lg" class="mx-auto" />
+              <Icon name="lucide:arrow-right" size="lg" class="mx-auto" />
+              <Icon name="lucide:external-link" size="lg" class="mx-auto" />
+              <Icon name="lucide:menu" size="lg" class="mx-auto" />
+              <Icon name="lucide:mail" size="lg" class="mx-auto" />
+              <Icon name="lucide:calendar" size="lg" class="mx-auto" />
+              <Icon name="lucide:music" size="lg" class="mx-auto" />
+              <Icon name="simple-icons:spotify"      size="lg" class="mx-auto" />
+              <Icon name="simple-icons:applemusic"   size="lg" class="mx-auto" />
+              <Icon name="simple-icons:youtubemusic" size="lg" class="mx-auto" />
+              <Icon name="simple-icons:tidal"        size="lg" class="mx-auto" />
+              <Icon name="simple-icons:bandcamp"     size="lg" class="mx-auto" />
+              <Icon name="simple-icons:soundcloud"   size="lg" class="mx-auto" />
+              <Icon name="simple-icons:instagram"    size="lg" class="mx-auto" />
+              <Icon name="simple-icons:youtube"      size="lg" class="mx-auto" />
+            </div>
           </div>
         </div>
       </section>

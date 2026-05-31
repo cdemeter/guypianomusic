@@ -1,0 +1,128 @@
+---
+/**
+ * BookLessonButton — outline-styled CTA with a 360° Y-axis spin on click.
+ *
+ * Visual:
+ *   - Hover: a 1 px settle-down (light key-press feel, mirrors ListenButton).
+ *   - Click: full horizontal spin around the vertical axis — the right edge
+ *     swings back, around through the rear, and returns facing forward.
+ *     (180° was considered but would leave English text mirrored mid-flight.)
+ *   - Navigation fires partway through (NAV_DELAY_MS).
+ *
+ * Reliability:
+ *   - Web Animations API; no class state to get wedged.
+ *   - In-flight clicks are ignored (page is about to navigate anyway).
+ *   - Honors prefers-reduced-motion: skips the flip, navigates immediately.
+ */
+import Icon from '../ds/Icon.astro';
+
+interface Props {
+  href?: string;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { href = '#', size = 'lg', class: className = '' } = Astro.props;
+
+const resolve = (path: string) => {
+  if (/^https?:/i.test(path)) return path;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+---
+
+<span class="flip-wrap relative inline-block align-middle">
+  <a
+    href={resolve(href)}
+    data-flip-btn
+    class:list={[
+      'flip-btn relative',
+      'inline-flex items-center justify-center gap-2 font-sans font-medium',
+      'rounded-full select-none whitespace-nowrap',
+      'bg-transparent text-ink ring-1 ring-inset ring-ink/30',
+      'transition-[background,transform,color,box-shadow] duration-200',
+      // Hover = same light key-press feel as ListenButton.
+      'hover:ring-primary hover:text-primary hover:translate-y-px',
+      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+      size === 'sm' && 'h-9 px-4 text-sm',
+      size === 'md' && 'h-11 px-6 text-base',
+      size === 'lg' && 'h-14 px-8 text-lg',
+      className,
+    ]}
+  >
+    <slot>
+      <Icon name="lucide:calendar" size="md" />
+      Book a lesson
+    </slot>
+  </a>
+</span>
+
+<style>
+  /* Perspective on the wrapper gives the flip depth. */
+  .flip-wrap {
+    perspective: 600px;
+  }
+
+  .flip-btn {
+    transform-style: preserve-3d;
+    backface-visibility: visible;
+  }
+
+  /* :active also gives a tiny press-down to match the piano-key family. */
+  .flip-btn:active {
+    transform: translateY(2px);
+    transition-duration: 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip-btn:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const FLIP_MS = 700;
+  const NAV_DELAY_MS = 700;
+  const EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)'; // overshoot bounce on landing
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-flip-btn]').forEach((btn) => {
+    let flipping = false;
+
+    btn.addEventListener('click', (e) => {
+      if (flipping) {
+        e.preventDefault();
+        return;
+      }
+      if (reducedMotion) return; // navigate immediately
+      e.preventDefault();
+
+      const href = btn.getAttribute('href') ?? '#';
+      flipping = true;
+
+      const anim = btn.animate(
+        [
+          { transform: 'rotateY(0deg)' },
+          { transform: 'rotateY(360deg)' },
+        ],
+        { duration: FLIP_MS, easing: EASE, fill: 'forwards' },
+      );
+
+      // Always clean up so the next click re-fires cleanly.
+      anim.onfinish = () => {
+        btn.style.transform = '';
+        flipping = false;
+      };
+      anim.oncancel = () => {
+        btn.style.transform = '';
+        flipping = false;
+      };
+
+      window.setTimeout(() => {
+        window.location.assign(href);
+      }, NAV_DELAY_MS);
+    });
+  });
+</script>

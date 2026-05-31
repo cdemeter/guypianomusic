@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Local backups (just in case any land in the repo)
 *.tar.gz
+
+# Lighthouse baselines / reports (local quality artifacts)
+lighthouse/

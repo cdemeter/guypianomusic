@@ -1,5 +1,5 @@
 ---
-import { Icon } from 'astro-icon/components';
+import Icon from '../ds/Icon.astro';
 
 const links = [
   { href: '/',             label: 'Home' },
@@ -51,7 +51,7 @@ const currentPath = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(
         class="list-none cursor-pointer p-2 -mr-2 text-ink hover:text-primary"
         aria-label="Open menu"
       >
-        <Icon name="lucide:menu" class="h-6 w-6" />
+        <Icon name="lucide:menu" size="lg" />
       </summary>
       <nav
         class="absolute right-0 top-full mt-2 w-56 rounded-xl bg-haze shadow-card ring-1 ring-ink/10 p-2"
