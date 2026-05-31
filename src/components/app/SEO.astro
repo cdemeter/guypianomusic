@@ -22,7 +22,7 @@ const {
 } = Astro.props;
 
 const siteName = 'Guy Palazzolo';
-const fullTitle = title ? `${title} · ${siteName}` : `${siteName} — Pianist · Composer · Educator`;
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} — Pianist · Composer · Instructor`;
 
 const url = new URL(Astro.url.pathname, Astro.site).toString();
 const canonicalUrl = canonical ?? url;
