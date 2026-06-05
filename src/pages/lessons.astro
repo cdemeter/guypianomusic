@@ -1,52 +1,212 @@
 ---
+/**
+ * /lessons — Services + pricing. Second real port (from legacy services.html).
+ *
+ * The legacy page lumped three distinct offerings under "Services":
+ *   1. Piano Lessons (recurring instruction)
+ *   2. Background Music for Events (live performance bookings)
+ *   3. Songwriter Collaboration (project-based)
+ *
+ * Each is modeled as a structured service card (title, blurb, bullet list,
+ * pricing, CTA). The Cal.com embed (real-time booking calendar) lands in
+ * Phase 5; for now the "Book a lesson" CTA links to /contact.
+ */
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
 import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import Icon from '../components/ds/Icon.astro';
+import BookLessonButton from '../components/app/BookLessonButton.astro';
 
 const resolve = (path: string) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return base + path;
 };
+
+interface Service {
+  id: string;
+  tag: string;
+  icon: string;
+  title: string;
+  blurb: string;
+  bullets: string[];
+  pricing: string[];                // multi-line so transport fees can sit on their own row
+  cta: { label: string; href: string };
+}
+
+const services: Service[] = [
+  {
+    id: 'piano-lessons',
+    tag: 'Most popular',
+    icon: 'lucide:music',
+    title: 'Piano Lessons',
+    blurb:
+      'Eighteen years of in-home piano instruction across the South Bay. Reading, theory, ' +
+      'and ear-training woven together so students can both follow the page and improvise ' +
+      'around it.',
+    bullets: [
+      '30-minute lessons, in your home — Guy travels to the student.',
+      'Reading music, picking up passages by ear, and applied theory.',
+      "Service area: San Jose, Campbell, Los Gatos, Santa Clara, and Milpitas.",
+      'A free intro meeting with the prospective student (and parents, when applicable) ' +
+        'precedes any commitment so everyone is comfortable moving forward.',
+      "Most students are children, but adults are equally welcome.",
+    ],
+    pricing: ['$35 per 30-minute lesson'],
+    cta: { label: 'Book a lesson', href: '/contact' },
+  },
+  {
+    // TODO(travel-radius): add a bullet for Guy's travel-distance stipulation
+    // for events (radius / nearest landmark) once he confirms the details.
+    // Pricing already mentions the $5-per-50-miles surcharge, but the *willingness*
+    // boundary needs to be stated explicitly.
+    id: 'event-music',
+    tag: 'Bookings',
+    icon: 'lucide:sparkles',
+    title: 'Background Music for Events',
+    blurb:
+      'Elegant, relaxed arrangements of popular classics from the 1930s to the present, ' +
+      'tailored to set the atmosphere for a special occasion.',
+    bullets: [
+      'Twenty years of live performance: wedding ceremonies, industry association banquets, ' +
+        "Mother's Day brunches, celebrations of life, and recognition events.",
+      'Notable clients have included the Sunol Valley Golf Club, Silver Creek Valley ' +
+        'Country Club, Santa Clara Historical Home Tour, and the San Jose / Silicon Valley ' +
+        'Chamber of Commerce.',
+      'Repertoire and tone are tailored to the event — we can talk through specifics ' +
+        'during the booking conversation.',
+    ],
+    pricing: [
+      '$200 per hour of performance',
+      '+ $25 one-time equipment-transport fee',
+      '+ $5 per additional 50 miles traveled',
+    ],
+    cta: { label: 'Inquire about an event', href: '/contact' },
+  },
+  {
+    id: 'songwriter-collab',
+    tag: 'Project-based',
+    icon: 'lucide:pen-tool',
+    title: 'Songwriter Collaboration',
+    blurb:
+      'Looking for melodies and chord progressions to bring your lyrics to life? Guy ' +
+      'collaborates with lyricists across genres, with some vocal-coaching background to ' +
+      'help refine the words alongside the music.',
+    bullets: [
+      'Writes melodies and chord progressions for lyricists who need them.',
+      'Light lyric-shaping suggestions where helpful (vocal-coaching background).',
+      'Primarily Adult Contemporary and Pop, but open to R&B, Country, and other genres.',
+      'Credits, rights, and splits are discussed up front before any work begins.',
+    ],
+    pricing: ['Project-based — discussed up front'],
+    cta: { label: 'Start a conversation', href: '/contact' },
+  },
+];
 ---
 
 <Layout
-  title="Lessons"
-  description="Piano lessons with Guy Palazzolo — for every level, from first chord to concert stage. Booking opens soon."
+  title="Lessons & Services"
+  description="Piano lessons in the South Bay, live performance for events, and songwriter collaboration with Guy Palazzolo."
 >
-  <section class="pt-24 pb-32 sm:pt-32">
+  <section class="pt-24 pb-16 sm:pt-32">
     <Container>
-      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+      <Tag tone="primary" class="mb-6">Lessons &amp; Services</Tag>
 
-      <Heading level={1} size="3xl" tone="primary">
-        Lessons
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        Three ways to work together
       </Heading>
 
       <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
-        Services, pricing, and a real-time calendar for booking a lesson
-        will land here. For now, this is a stub — the full page arrives in
-        <span class="text-accent font-medium">Phase 5</span> with an embedded
-        Cal.com booking widget.
+        Eighteen years of teaching, twenty years of performance, and a steady commitment
+        to the songwriting craft. Pick the path that fits — or reach out and we'll find one.
       </p>
 
       <div class="mt-10 flex flex-wrap items-center gap-4">
-        <Button href={resolve('/')} variant="outline" size="md">
-          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
-          Back home
-        </Button>
-        <Button href={resolve('/contact')} variant="ghost" size="md">
-          Inquire by email
-          <Icon slot="trailing" name="lucide:mail" class="h-4 w-4" />
+        <BookLessonButton href={resolve('/contact')} size="md" />
+        <Button href="#piano-lessons" variant="outline" size="md">
+          See pricing
+          <Icon slot="trailing" name="lucide:arrow-down" size="sm" />
         </Button>
       </div>
+    </Container>
+  </section>
 
-      <hr class="mt-16 border-ink/10" />
+  <section class="pb-24">
+    <Container>
+      <div class="grid gap-8">
+        {services.map((s) => (
+          <article
+            id={s.id}
+            class="scroll-mt-24 rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] items-start"
+          >
+            {/* Body */}
+            <div>
+              <Tag tone="accent" class="mb-4">{s.tag}</Tag>
+              <div class="flex items-center gap-3">
+                <Icon name={s.icon} size="lg" tone="primary" />
+                <Heading level={2} size="md" tone="ink">{s.title}</Heading>
+              </div>
+              <p class="mt-4 text-ink-muted leading-relaxed">{s.blurb}</p>
+              <ul class="mt-5 space-y-2 text-sm text-ink leading-relaxed">
+                {s.bullets.map((b) => (
+                  <li class="flex gap-3">
+                    <Icon name="lucide:check" size="sm" tone="accent" class="mt-1 shrink-0" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
-        Stub page · /lessons
-      </p>
+            {/* Pricing + CTA */}
+            <aside class="rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 lg:sticky lg:top-24">
+              <p class="text-xs uppercase tracking-widest text-ink-muted mb-3">Pricing</p>
+              <ul class="space-y-1.5 text-sm">
+                {s.pricing.map((line, i) => (
+                  <li class={i === 0 ? 'text-ink font-medium text-base' : 'text-ink-muted'}>
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                href={resolve(s.cta.href)}
+                variant="primary"
+                size="md"
+                class="mt-6 w-full"
+              >
+                {s.cta.label}
+                <Icon slot="trailing" name="lucide:arrow-right" size="sm" />
+              </Button>
+            </aside>
+          </article>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  {/* Cal.com embed placeholder — lands in Phase 5. */}
+  <section class="pb-32">
+    <Container>
+      <div class="rounded-xl border border-dashed border-ink/15 p-8 sm:p-10 text-center">
+        <Tag tone="accent" class="mb-3">Coming in Phase 5</Tag>
+        <Heading level={2} size="md" class="max-w-xl mx-auto">
+          Real-time booking calendar
+        </Heading>
+        <p class="mt-3 text-sm text-ink-muted max-w-md mx-auto">
+          An embedded Cal.com calendar will live here so prospective students and event
+          planners can grab a free intro slot directly.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Button href={resolve('/contact')} variant="outline" size="sm">
+            <Icon slot="leading" name="lucide:mail" size="xs" />
+            Inquire by email
+          </Button>
+          <Button href={resolve('/about')} variant="ghost" size="sm">
+            About Guy
+            <Icon slot="trailing" name="lucide:arrow-right" size="xs" />
+          </Button>
+        </div>
+      </div>
     </Container>
   </section>
 </Layout>

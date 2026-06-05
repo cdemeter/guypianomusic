@@ -1,52 +1,147 @@
 ---
+/**
+ * /about — Bio page. First real port from the legacy about.html.
+ *
+ * Source content: legacy about.html (single dense paragraph). Restructured here
+ * into a leading intro + two body paragraphs + an "at a glance" facts list,
+ * with the bio portrait optimized via astro:assets (responsive WebP/AVIF).
+ *
+ * Press quotes / downloadable EPK live in their own sections later (Phase 5
+ * consumes the `press` collection; the EPK download is a public asset).
+ */
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
 import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import Prose from '../components/ds/Prose.astro';
+import Icon from '../components/ds/Icon.astro';
+import BookLessonButton from '../components/app/BookLessonButton.astro';
+import photoBio from '../assets/photo-bio.jpg';
 
 const resolve = (path: string) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return base + path;
 };
+
+// Small, scannable facts that complement the prose. Easy to edit later.
+const facts: { label: string; value: string }[] = [
+  { label: 'Based in',          value: 'San Francisco Bay Area' },
+  { label: 'Years performing',  value: '20+' },
+  { label: 'Years teaching',    value: '18+' },
+  { label: 'Active students',   value: '40+ in the South Bay' },
+  { label: 'Songwriting since', value: '~9 years' },
+];
 ---
 
 <Layout
   title="About"
-  description="About Guy Palazzolo — pianist, composer, instructor. Bio, credentials, press, and a downloadable EPK."
+  description="About Guy Palazzolo — pianist, vocalist, songwriter, and instructor based in the San Francisco Bay Area. Two decades of performance, eighteen years of teaching, and a steady commitment to the songwriting craft."
 >
-  <section class="pt-24 pb-32 sm:pt-32">
+  <section class="pt-24 pb-20 sm:pt-32">
     <Container>
-      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+      <Tag tone="primary" class="mb-6">About</Tag>
 
-      <Heading level={1} size="3xl" tone="primary">
-        About
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        Guy Palazzolo
       </Heading>
 
-      <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
-        Bio, credentials, press quotes, and a downloadable EPK will live here.
-        The real page is up next in
-        <span class="text-accent font-medium">Phase 3</span> — first real
-        ported page, content modeled in collections.
+      <p class="mt-4 text-lg sm:text-xl text-ink-muted leading-relaxed max-w-2xl">
+        Pianist · Vocalist · Songwriter · Instructor — San Francisco Bay Area.
       </p>
 
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <Button href={resolve('/')} variant="outline" size="md">
-          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
-          Back home
-        </Button>
-        <Button href={resolve('/contact')} variant="ghost" size="md">
-          Press / booking
-          <Icon slot="trailing" name="lucide:mail" class="h-4 w-4" />
-        </Button>
+      <div class="mt-12 grid gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16 items-start">
+        {/* Portrait + at-a-glance — left column on lg, top on mobile. */}
+        <aside class="space-y-8 lg:sticky lg:top-24">
+          <figure class="rounded-xl overflow-hidden ring-1 ring-ink/10 shadow-card">
+            <Image
+              src={photoBio}
+              alt="Portrait of Guy Palazzolo at the piano"
+              width={560}
+              height={700}
+              widths={[280, 420, 560]}
+              sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
+              format="webp"
+              quality={85}
+              class="block w-full h-auto"
+            />
+          </figure>
+
+          <dl class="rounded-xl bg-haze/60 ring-1 ring-ink/10 p-6 space-y-3 text-sm">
+            {facts.map((f) => (
+              <div class="flex items-baseline justify-between gap-4">
+                <dt class="text-ink-muted">{f.label}</dt>
+                <dd class="text-ink text-right">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+
+        {/* Bio prose */}
+        <div>
+          <Prose>
+            <p>
+              Guy Palazzolo is a pianist, vocalist, songwriter, and instructor based in the
+              San Francisco Bay Area.
+            </p>
+            <p>
+              For over twenty years, Guy has provided background music for weddings,
+              quinceañeras, retirement parties, corporate events, industry association
+              banquets, and charity fundraising dinners at venues including the
+              Silver Creek Valley Country Club. As a piano instructor of eighteen years
+              — currently with more than forty students across the South Bay — Guy is
+              also available as a vocal coach, preparing students to play and sing
+              simultaneously in performance. He has dedicated himself to the songwriting
+              craft for nearly a decade, and serves as musical director for
+              Christopher Demeter, a multi-instrumentalist and producer also based in
+              the Bay Area.
+            </p>
+            <p>
+              Guy's background was heavily influenced by his older brother — a guitarist
+              steeped in blues, jazz, and the popular classics of the 1930s through
+              1950s — which gave him an early familiarity with those styles, complementing
+              the foundation he built from thirteen years of classical piano lessons.
+              One instructor's tips for elegant arrangements, a vigorous practice of
+              word painting when rearranging songs, and the work of contemporary
+              pianists like Joe Sample and David Benoit have all shaped his approach to
+              reimagining the popular catalog. His vocal background was formed through
+              choral groups in high school and subsequent study with Verlene Schermer, a
+              Bay Area vocal instructor.
+            </p>
+          </Prose>
+
+          <div class="mt-10 flex flex-wrap items-center gap-4">
+            <BookLessonButton href={resolve('/lessons')} size="md" />
+            <Button href={resolve('/contact')} variant="ghost" size="md">
+              Press / booking
+              <Icon slot="trailing" name="lucide:mail" size="sm" />
+            </Button>
+          </div>
+        </div>
       </div>
+    </Container>
+  </section>
 
-      <hr class="mt-16 border-ink/10" />
-
-      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
-        Stub page · /about
-      </p>
+  {/* Future sections: press quotes (from press collection) + downloadable EPK. */}
+  <section class="pb-32">
+    <Container>
+      <div class="rounded-xl border border-dashed border-ink/15 p-8 sm:p-10 text-center">
+        <Tag tone="accent" class="mb-3">Coming in Phase 5</Tag>
+        <Heading level={2} size="md" class="max-w-xl mx-auto">
+          Press quotes &amp; downloadable EPK
+        </Heading>
+        <p class="mt-3 text-sm text-ink-muted max-w-md mx-auto">
+          Once the <code class="font-mono text-xs">press</code> collection is populated and the EPK PDF is ready,
+          this section will surface quotes, links, and a one-click download for journalists and bookers.
+        </p>
+        <div class="mt-6">
+          <Button href={resolve('/')} variant="outline" size="sm">
+            <Icon slot="leading" name="lucide:arrow-left" size="xs" />
+            Back home
+          </Button>
+        </div>
+      </div>
     </Container>
   </section>
 </Layout>
