@@ -1,23 +1,33 @@
 ---
 /**
  * HeroCarousel — homepage centerpiece. Consumes the `hero` collection and
- * renders a fade carousel via Swiper (loaded as a single client island).
+ * renders a crossfade carousel via Swiper (loaded as a single client island).
+ *
+ * Transition:
+ *   - Plain EffectFade crossfade between slides. Dramatic flourishes deferred
+ *     to a later pass — baseline is restrained on purpose.
  *
  * Slide types:
  *   - photo  → optimized via astro:assets <Image>
- *   - video  → muted/loop/playsinline; only the active slide should play (TBD: pause-on-blur via Swiper events)
- *   - track  → cover art + Listen CTA (uses same image() path)
+ *   - video  → muted/loop/playsinline
+ *   - track  → cover art + Listen CTA
+ *
+ * Navigation:
+ *   - Prev/next chevron buttons at carousel sides (subtle by default, full
+ *     opacity on hover/focus; always keyboard-reachable).
+ *   - Pagination bullets centered along the bottom.
  *
  * Accessibility:
- *   - prefers-reduced-motion: autoplay disabled; pagination remains for manual nav
+ *   - prefers-reduced-motion → autoplay off, transition speed 0
  *   - pauseOnMouseEnter prevents wandering attention loss
- *   - a11y module provides live-region announcements + ARIA labels
+ *   - Swiper's A11y module provides live-region announcements + ARIA labels
  *
  * If the hero collection is empty, the section renders nothing (graceful).
  */
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Container from '../ds/Container.astro';
+import Icon from '../ds/Icon.astro';
 
 const slides = (await getCollection('hero')).sort(
   (a, b) => a.data.order - b.data.order,
@@ -85,6 +95,15 @@ const resolveCta = (href: string) => {
           </div>
         ))}
       </div>
+
+      {/* Prev / next manual nav — Swiper's Navigation module wires these via selector. */}
+      <button class="hero-nav hero-nav-prev" aria-label="Previous slide" type="button">
+        <Icon name="lucide:chevron-left" size="lg" />
+      </button>
+      <button class="hero-nav hero-nav-next" aria-label="Next slide" type="button">
+        <Icon name="lucide:chevron-right" size="lg" />
+      </button>
+
       <div class="swiper-pagination"></div>
     </div>
   </section>
@@ -159,9 +178,63 @@ const resolveCta = (href: string) => {
     outline-offset: 3px;
   }
 
-  /* Pagination bullets re-themed to our palette. */
+  /* ---------------- Prev/next chevron buttons ---------------- */
+  .hero-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+    transform: translateY(-50%);
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--color-night) 50%, transparent);
+    color: var(--color-ink);
+    cursor: pointer;
+    opacity: 0.55;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity var(--duration-normal) var(--ease-out-quart),
+                background var(--duration-normal) var(--ease-out-quart),
+                transform var(--duration-normal) var(--ease-out-quart);
+  }
+  .hero-nav-prev { left: 1rem; }
+  .hero-nav-next { right: 1rem; }
+  .hero-swiper:hover .hero-nav,
+  .hero-nav:focus-visible {
+    opacity: 1;
+  }
+  .hero-nav:hover {
+    background: var(--color-primary);
+    color: var(--color-night);
+    transform: translateY(-50%) scale(1.05);
+  }
+  .hero-nav:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  /* When Swiper marks the carousel non-looping at an edge, this class appears. */
+  :global(.hero-nav.swiper-button-disabled) {
+    opacity: 0.2;
+    pointer-events: none;
+  }
+  @media (max-width: 640px) {
+    .hero-nav {
+      width: 2.5rem;
+      height: 2.5rem;
+      opacity: 0.85;
+    }
+    .hero-nav-prev { left: 0.5rem; }
+    .hero-nav-next { right: 0.5rem; }
+  }
+
+  /* ---------------- Pagination ---------------- */
   :global(.hero-swiper .swiper-pagination) {
     bottom: 1rem !important;
+    z-index: 5;
   }
   :global(.hero-swiper .swiper-pagination-bullet) {
     background: var(--color-ink) !important;
@@ -173,22 +246,27 @@ const resolveCta = (href: string) => {
     opacity: 1 !important;
     transform: scale(1.2);
   }
+
 </style>
 
 <script>
   import Swiper from 'swiper';
-  import { Autoplay, EffectFade, A11y, Pagination } from 'swiper/modules';
+  import { Autoplay, EffectFade, A11y, Pagination, Navigation } from 'swiper/modules';
   import 'swiper/css';
   import 'swiper/css/effect-fade';
   import 'swiper/css/pagination';
+  import 'swiper/css/navigation';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll<HTMLElement>('.hero-swiper').forEach((el) => {
     new Swiper(el, {
-      modules: [Autoplay, EffectFade, A11y, Pagination],
+      modules: [Autoplay, EffectFade, A11y, Pagination, Navigation],
+
+      // Restrained baseline: simple crossfade between slides.
       effect: 'fade',
       fadeEffect: { crossFade: true },
+
       loop: true,
       speed: reducedMotion ? 0 : 800,
       autoplay: reducedMotion
@@ -198,6 +276,12 @@ const resolveCta = (href: string) => {
             disableOnInteraction: false,
             pauseOnMouseEnter: true,
           },
+
+      navigation: {
+        prevEl: el.querySelector<HTMLElement>('.hero-nav-prev'),
+        nextEl: el.querySelector<HTMLElement>('.hero-nav-next'),
+        disabledClass: 'swiper-button-disabled',
+      },
       pagination: {
         el: el.querySelector<HTMLElement>('.swiper-pagination'),
         clickable: true,
