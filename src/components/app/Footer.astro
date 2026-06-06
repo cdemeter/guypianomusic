@@ -1,5 +1,6 @@
 ---
 import Icon from '../ds/Icon.astro';
+import StreamingLinks from './StreamingLinks.astro';
 
 const year = new Date().getFullYear();
 
@@ -8,18 +9,6 @@ const year = new Date().getFullYear();
 // To swap: paste any streaming URL (Spotify / Apple Music / etc.) into
 // songwhip.com or song.link to generate a new smart link, then replace below.
 const SMART_LINK = 'https://album.link/us/i/214826074';
-
-// Placeholder streaming links — real URLs come later when client provides them.
-const streaming = [
-  { name: 'Spotify',       icon: 'simple-icons:spotify',       href: '#' },
-  { name: 'Apple Music',   icon: 'simple-icons:applemusic',    href: '#' },
-  { name: 'Amazon Music',  icon: 'simple-icons:amazonmusic',   href: '#' },
-  { name: 'YouTube Music', icon: 'simple-icons:youtubemusic',  href: '#' },
-  { name: 'Tidal',         icon: 'simple-icons:tidal',         href: '#' },
-  { name: 'Deezer',        icon: 'simple-icons:deezer',        href: '#' },
-  { name: 'Bandcamp',      icon: 'simple-icons:bandcamp',      href: '#' },
-  { name: 'SoundCloud',    icon: 'simple-icons:soundcloud',    href: '#' },
-];
 
 const social = [
   { name: 'Instagram', icon: 'simple-icons:instagram', href: '#' },
@@ -58,24 +47,9 @@ const resolve = (path: string) => {
         </a>
 
         <p class="text-xs text-ink-muted mb-3">Or pick your platform:</p>
-        {/* 8 streaming services. Grid keeps rows even at every breakpoint:
-            mobile: 4 cols  → 2 rows of 4
-            tablet+: 8 cols → 1 row of 8 */}
-        <ul class="grid grid-cols-4 sm:grid-cols-8 gap-3 max-w-xs">
-          {streaming.map((p) => (
-            <li>
-              <a
-                href={p.href}
-                aria-label={p.name}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-haze text-ink-muted hover:text-primary hover:bg-night ring-1 ring-inset ring-ink/10 transition-colors"
-              >
-                <Icon name={p.icon} size="sm" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        {/* Per-track streaming URLs flow in via the `tracks` collection; this
+            footer-level row uses placeholder hrefs until a global links source is wired. */}
+        <StreamingLinks size="sm" class="max-w-xs" />
       </div>
 
       <div>

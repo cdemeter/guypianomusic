@@ -1,19 +1,53 @@
 ---
+/**
+ * Homepage. Phase 4 build-out: hero carousel + content sections.
+ *
+ * Sections (top to bottom):
+ *   1. HeroCarousel       — fade carousel of `hero` collection slides.
+ *   2. Intro + CTAs       — short positioning copy + Listen / Book.
+ *   3. Featured tracks    — grid of tracks with `featured: true`.
+ *   4. Upcoming events    — next 3 events sorted by date; graceful empty state.
+ *   5. Streaming row      — global services for visitors who want to skim platforms.
+ *   6. Lessons CTA        — pre-footer band routing to /lessons.
+ */
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
 import Tag from '../components/ds/Tag.astro';
+import Button from '../components/ds/Button.astro';
+import Icon from '../components/ds/Icon.astro';
 import ListenButton from '../components/app/ListenButton.astro';
 import BookLessonButton from '../components/app/BookLessonButton.astro';
+import HeroCarousel from '../components/app/HeroCarousel.astro';
+import TrackCard from '../components/app/TrackCard.astro';
+import EventCard from '../components/app/EventCard.astro';
+import StreamingLinks from '../components/app/StreamingLinks.astro';
 
 const resolve = (path: string) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return base + path;
 };
+
+// Featured tracks (most recent first).
+const featuredTracks = (await getCollection('tracks', ({ data }) => data.featured)).sort(
+  (a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime(),
+);
+
+// Upcoming events (today onward, soonest first, max 3).
+const now = Date.now();
+const upcomingEvents = (await getCollection('events', ({ data }) =>
+  data.status === 'upcoming' && data.date.getTime() >= now
+))
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())
+  .slice(0, 3);
 ---
 
 <Layout title="Home">
-  <section class="pt-24 pb-32 sm:pt-32">
+  <HeroCarousel />
+
+  {/* Intro */}
+  <section class="pt-20 pb-16 sm:pt-24">
     <Container>
       <Tag tone="primary" class="mb-6">Pianist · Composer · Instructor</Tag>
 
@@ -27,13 +61,107 @@ const resolve = (path: string) => {
       </p>
 
       <div class="mt-10 flex flex-wrap items-center gap-4">
-        <ListenButton href="/music" size="lg" />
-        <BookLessonButton href="/lessons" size="lg" />
+        <ListenButton href={resolve('/music')} size="lg" />
+        <BookLessonButton href={resolve('/lessons')} size="lg" />
+      </div>
+    </Container>
+  </section>
+
+  {/* Featured tracks */}
+  {featuredTracks.length > 0 && (
+    <section class="py-20">
+      <Container>
+        <div class="flex items-end justify-between gap-6 mb-10 flex-wrap">
+          <div>
+            <Tag tone="secondary" class="mb-3">Featured</Tag>
+            <Heading level={2} size="lg" tone="ink">Recent releases</Heading>
+          </div>
+          <Button href={resolve('/music')} variant="ghost" size="sm">
+            All music
+            <Icon slot="trailing" name="lucide:arrow-right" size="sm" />
+          </Button>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredTracks.map((track) => (
+            <TrackCard track={track} />
+          ))}
+        </div>
+      </Container>
+    </section>
+  )}
+
+  {/* Upcoming events teaser */}
+  <section class="py-20">
+    <Container>
+      <div class="flex items-end justify-between gap-6 mb-10 flex-wrap">
+        <div>
+          <Tag tone="accent" class="mb-3">On stage</Tag>
+          <Heading level={2} size="lg" tone="ink">Upcoming performances</Heading>
+        </div>
+        <Button href={resolve('/performances')} variant="ghost" size="sm">
+          Full calendar
+          <Icon slot="trailing" name="lucide:arrow-right" size="sm" />
+        </Button>
       </div>
 
-      <p class="mt-16 text-xs uppercase tracking-widest text-ink-muted">
-        Phase 2 complete · Hero carousel + content land in Phase 4
-      </p>
+      {upcomingEvents.length > 0 ? (
+        <div class="grid gap-4">
+          {upcomingEvents.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+          <Icon name="lucide:calendar-clock" size="xl" tone="ink-muted" class="mx-auto" />
+          <p class="mt-4 text-ink-muted">
+            No public performances on the books right now. Check back soon — or
+            <a href={resolve('/contact')} class="text-primary hover:text-primary-soft underline underline-offset-4 ml-1">
+              get in touch
+            </a>
+            about a private booking.
+          </p>
+        </div>
+      )}
+    </Container>
+  </section>
+
+  {/* Streaming row */}
+  <section class="py-20">
+    <Container>
+      <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+        <div>
+          <Tag tone="rose" class="mb-3">Anywhere you stream</Tag>
+          <Heading level={2} size="md" tone="ink">Find Guy on your platform of choice</Heading>
+          <p class="mt-2 text-sm text-ink-muted max-w-md">
+            One smart link routes you to whatever service you already love.
+          </p>
+        </div>
+        <StreamingLinks size="md" />
+      </div>
+    </Container>
+  </section>
+
+  {/* Lessons CTA */}
+  <section class="py-24">
+    <Container>
+      <div class="rounded-2xl bg-gradient-to-br from-secondary/20 via-primary/10 to-accent/20 ring-1 ring-ink/10 p-10 sm:p-14 text-center">
+        <Tag tone="primary" class="mb-4">Lessons</Tag>
+        <Heading level={2} size="xl" tone="ink" class="max-w-2xl mx-auto">
+          Eighteen years of teaching, in your home.
+        </Heading>
+        <p class="mt-4 max-w-xl mx-auto text-ink-muted">
+          South Bay piano students of every age and level. A free intro meeting
+          precedes any commitment — no pressure, just a conversation about goals.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <BookLessonButton href={resolve('/lessons')} size="md" />
+          <Button href={resolve('/about')} variant="ghost" size="md">
+            About Guy
+            <Icon slot="trailing" name="lucide:arrow-right" size="sm" />
+          </Button>
+        </div>
+      </div>
     </Container>
   </section>
 </Layout>

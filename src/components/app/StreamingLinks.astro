@@ -1,0 +1,83 @@
+---
+/**
+ * StreamingLinks — icon-button row for streaming services.
+ *
+ * Default: all 8 services (Spotify, Apple Music, Amazon Music, YouTube Music,
+ * Tidal, Deezer, Bandcamp, SoundCloud). Pass `links` to render a per-track
+ * subset (only services with URLs render).
+ *
+ * Used by Footer (global links) and TrackCard (per-track links).
+ */
+import Icon from '../ds/Icon.astro';
+
+// All known streaming services we support. Per-track entries override the URL.
+export interface ServiceLink {
+  name: string;
+  icon: string;
+  href: string;
+}
+
+interface Props {
+  /**
+   * Optional per-track map (or partial map) of service URLs. When omitted, all
+   * services render with href="#" (placeholder — for global footer use).
+   */
+  links?: Partial<Record<
+    'spotify' | 'appleMusic' | 'amazonMusic' | 'youtubeMusic' | 'tidal' | 'deezer' | 'bandcamp' | 'soundcloud',
+    string
+  >>;
+  /** Icon size (DS Icon scale). Default 'sm'. */
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  /** Tailwind class for the icon-button bg. Default haze. */
+  class?: string;
+}
+
+const { links, size = 'sm', class: className = '' } = Astro.props;
+
+const ALL_SERVICES: { key: keyof NonNullable<Props['links']>; name: string; icon: string }[] = [
+  { key: 'spotify',       name: 'Spotify',       icon: 'simple-icons:spotify' },
+  { key: 'appleMusic',    name: 'Apple Music',   icon: 'simple-icons:applemusic' },
+  { key: 'amazonMusic',   name: 'Amazon Music',  icon: 'simple-icons:amazonmusic' },
+  { key: 'youtubeMusic',  name: 'YouTube Music', icon: 'simple-icons:youtubemusic' },
+  { key: 'tidal',         name: 'Tidal',         icon: 'simple-icons:tidal' },
+  { key: 'deezer',        name: 'Deezer',        icon: 'simple-icons:deezer' },
+  { key: 'bandcamp',      name: 'Bandcamp',      icon: 'simple-icons:bandcamp' },
+  { key: 'soundcloud',    name: 'SoundCloud',    icon: 'simple-icons:soundcloud' },
+];
+
+// If `links` provided, render only the services that have URLs.
+// If `links` is undefined, render all with placeholder hrefs ('#').
+const services = links
+  ? ALL_SERVICES.filter((s) => links[s.key]).map((s) => ({ ...s, href: links[s.key]! }))
+  : ALL_SERVICES.map((s) => ({ ...s, href: '#' }));
+
+const sizeButton: Record<NonNullable<Props['size']>, string> = {
+  xs: 'h-8 w-8',
+  sm: 'h-10 w-10',
+  md: 'h-12 w-12',
+  lg: 'h-14 w-14',
+};
+---
+
+{services.length > 0 && (
+  <ul class:list={['flex flex-wrap gap-3', className]}>
+    {services.map((s) => (
+      <li>
+        <a
+          href={s.href}
+          aria-label={s.name}
+          target="_blank"
+          rel="noopener noreferrer"
+          class:list={[
+            'inline-flex items-center justify-center rounded-full',
+            'bg-haze text-ink-muted hover:text-primary hover:bg-night',
+            'ring-1 ring-inset ring-ink/10 transition-colors',
+            sizeButton[size],
+          ]}
+        >
+          <Icon name={s.icon} size={size} />
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

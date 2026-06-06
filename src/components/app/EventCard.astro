@@ -1,0 +1,62 @@
+---
+/**
+ * EventCard — renders a single event entry from the `events` collection.
+ *
+ * Layout: date pill (month + day) on the left, title/venue/city block in
+ * the middle, status tag + ticket CTA on the right.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Heading from '../ds/Heading.astro';
+import Tag from '../ds/Tag.astro';
+import Icon from '../ds/Icon.astro';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+
+const { event } = Astro.props;
+const { title, date, venue, city, ticketUrl, status } = event.data;
+
+const month = date.toLocaleString('en-US', { month: 'short' });
+const day   = date.getDate();
+const year  = date.getFullYear();
+
+const statusTone: Record<typeof status, Parameters<typeof Tag>[0]['tone']> = {
+  upcoming:  'accent',
+  past:      'neutral',
+  cancelled: 'rose',
+};
+---
+
+<article class="rounded-xl bg-haze/60 ring-1 ring-ink/10 p-5 flex items-center gap-5 sm:gap-6">
+  {/* Date pill */}
+  <div class="shrink-0 w-16 sm:w-20 rounded-lg bg-night/60 ring-1 ring-ink/10 text-center py-3">
+    <div class="text-[10px] uppercase tracking-widest text-primary font-medium">{month}</div>
+    <div class="font-display text-3xl sm:text-4xl text-ink leading-none mt-1">{day}</div>
+    <div class="text-[10px] text-ink-muted mt-1">{year}</div>
+  </div>
+
+  {/* Body */}
+  <div class="flex-1 min-w-0">
+    <div class="flex items-center gap-2 mb-1">
+      <Tag tone={statusTone[status]} size="sm">{status}</Tag>
+    </div>
+    <Heading level={3} size="sm" tone="ink" class="truncate">{title}</Heading>
+    <p class="mt-1 text-sm text-ink-muted">
+      {venue} · {city}
+    </p>
+  </div>
+
+  {/* CTA */}
+  {ticketUrl && status === 'upcoming' && (
+    <a
+      href={ticketUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-night text-sm font-medium hover:bg-primary-soft transition-colors"
+    >
+      Tickets
+      <Icon name="lucide:external-link" size="xs" />
+    </a>
+  )}
+</article>

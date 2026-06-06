@@ -1,0 +1,211 @@
+---
+/**
+ * HeroCarousel — homepage centerpiece. Consumes the `hero` collection and
+ * renders a fade carousel via Swiper (loaded as a single client island).
+ *
+ * Slide types:
+ *   - photo  → optimized via astro:assets <Image>
+ *   - video  → muted/loop/playsinline; only the active slide should play (TBD: pause-on-blur via Swiper events)
+ *   - track  → cover art + Listen CTA (uses same image() path)
+ *
+ * Accessibility:
+ *   - prefers-reduced-motion: autoplay disabled; pagination remains for manual nav
+ *   - pauseOnMouseEnter prevents wandering attention loss
+ *   - a11y module provides live-region announcements + ARIA labels
+ *
+ * If the hero collection is empty, the section renders nothing (graceful).
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Container from '../ds/Container.astro';
+
+const slides = (await getCollection('hero')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const resolveCta = (href: string) => {
+  if (/^https?:/i.test(href)) return href;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + href;
+};
+---
+
+{slides.length > 0 && (
+  <section class="hero-section relative">
+    <div class="swiper hero-swiper" aria-roledescription="carousel" aria-label="Featured slides">
+      <div class="swiper-wrapper">
+        {slides.map((slide) => (
+          <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label={slide.data.alt}>
+            <div class="hero-slide">
+              {typeof slide.data.src === 'string' ? (
+                slide.data.type === 'video' ? (
+                  <video
+                    src={slide.data.src}
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    class="hero-bg"
+                    aria-label={slide.data.alt}
+                  />
+                ) : (
+                  <img src={slide.data.src} alt={slide.data.alt} class="hero-bg" loading="lazy" />
+                )
+              ) : (
+                <Image
+                  src={slide.data.src}
+                  alt={slide.data.alt}
+                  widths={[640, 1024, 1600]}
+                  sizes="(min-width: 1024px) 1600px, (min-width: 640px) 1024px, 100vw"
+                  format="webp"
+                  quality={82}
+                  class="hero-bg"
+                />
+              )}
+              <div class="hero-overlay">
+                <Container>
+                  {slide.data.caption && (
+                    <p class="hero-caption">{slide.data.caption}</p>
+                  )}
+                  {slide.data.ctaLabel && slide.data.ctaHref && (
+                    <a
+                      href={resolveCta(slide.data.ctaHref)}
+                      class="hero-cta"
+                      {...(/^https?:/i.test(slide.data.ctaHref)
+                        ? { target: '_blank', rel: 'noopener noreferrer' }
+                        : {})}
+                    >
+                      {slide.data.ctaLabel}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  )}
+                </Container>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </section>
+)}
+
+<style>
+  .hero-swiper {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .hero-swiper {
+      aspect-ratio: 16 / 9;
+      max-height: 75vh;
+    }
+  }
+  .hero-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-night) 92%, transparent) 0%,
+      color-mix(in oklab, var(--color-night) 50%, transparent) 45%,
+      color-mix(in oklab, var(--color-night) 10%, transparent) 75%,
+      transparent 100%
+    );
+    padding: 2rem 0 4rem;
+  }
+  .hero-caption {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 4vw, 2.75rem);
+    color: var(--color-ink);
+    line-height: 1.1;
+    text-wrap: balance;
+    max-width: 32ch;
+    margin: 0;
+  }
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding: 0.625rem 1.5rem;
+    background: var(--color-primary);
+    color: var(--color-night);
+    border-radius: 9999px;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: var(--shadow-glow);
+    transition: background var(--duration-normal) var(--ease-out-quart);
+  }
+  .hero-cta:hover { background: var(--color-primary-soft); }
+  .hero-cta:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  /* Pagination bullets re-themed to our palette. */
+  :global(.hero-swiper .swiper-pagination) {
+    bottom: 1rem !important;
+  }
+  :global(.hero-swiper .swiper-pagination-bullet) {
+    background: var(--color-ink) !important;
+    opacity: 0.4 !important;
+    transition: opacity var(--duration-fast), transform var(--duration-fast);
+  }
+  :global(.hero-swiper .swiper-pagination-bullet-active) {
+    background: var(--color-primary) !important;
+    opacity: 1 !important;
+    transform: scale(1.2);
+  }
+</style>
+
+<script>
+  import Swiper from 'swiper';
+  import { Autoplay, EffectFade, A11y, Pagination } from 'swiper/modules';
+  import 'swiper/css';
+  import 'swiper/css/effect-fade';
+  import 'swiper/css/pagination';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.hero-swiper').forEach((el) => {
+    new Swiper(el, {
+      modules: [Autoplay, EffectFade, A11y, Pagination],
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
+      loop: true,
+      speed: reducedMotion ? 0 : 800,
+      autoplay: reducedMotion
+        ? false
+        : {
+            delay: 7000,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+          },
+      pagination: {
+        el: el.querySelector<HTMLElement>('.swiper-pagination'),
+        clickable: true,
+      },
+      a11y: {
+        prevSlideMessage: 'Previous slide',
+        nextSlideMessage: 'Next slide',
+      },
+    });
+  });
+</script>

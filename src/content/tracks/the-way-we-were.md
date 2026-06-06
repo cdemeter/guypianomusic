@@ -2,6 +2,7 @@
 title: The Way We Were
 releaseDate: 2006-01-01
 featured: true
+coverArt: ../../assets/cover-the-way-we-were.png
 smartLink: https://album.link/us/i/214826074
 streamingLinks:
   appleMusic: https://music.apple.com/us/album/the-way-we-were/214826074

@@ -1,0 +1,65 @@
+---
+/**
+ * TrackCard — renders a single track entry from the `tracks` collection.
+ *
+ * Layout: square-ish cover at top, title + release year below, optional
+ * "Listen everywhere" smart link CTA, optional per-service icon row.
+ *
+ * Designed to grid up (1/2/3 cols depending on viewport). Caller chooses col layout.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Heading from '../ds/Heading.astro';
+import Icon from '../ds/Icon.astro';
+import StreamingLinks from './StreamingLinks.astro';
+
+interface Props {
+  track: CollectionEntry<'tracks'>;
+}
+
+const { track } = Astro.props;
+const { title, releaseDate, coverArt, smartLink, streamingLinks } = track.data;
+const year = releaseDate.getFullYear();
+---
+
+<article class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 overflow-hidden flex flex-col">
+  {coverArt ? (
+    <Image
+      src={coverArt}
+      alt={`${title} — cover art`}
+      widths={[320, 480, 640]}
+      sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+      format="webp"
+      quality={85}
+      class="w-full aspect-square object-cover"
+    />
+  ) : (
+    <div class="w-full aspect-square bg-gradient-to-br from-secondary/30 to-primary/20 flex items-center justify-center">
+      <Icon name="lucide:disc-3" size="2xl" tone="ink-muted" />
+    </div>
+  )}
+
+  <div class="p-6 flex flex-col gap-3 flex-1">
+    <div>
+      <Heading level={3} size="md" tone="ink">{title}</Heading>
+      <p class="mt-1 text-xs uppercase tracking-widest text-ink-muted">{year}</p>
+    </div>
+
+    {smartLink && (
+      <a
+        href={smartLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-soft transition-colors mt-1"
+      >
+        <Icon name="lucide:volume-2" size="sm" />
+        Listen everywhere
+        <Icon name="lucide:external-link" size="xs" />
+      </a>
+    )}
+
+    {streamingLinks && Object.keys(streamingLinks).length > 0 && (
+      <StreamingLinks links={streamingLinks} size="xs" class="mt-auto pt-3" />
+    )}
+  </div>
+</article>
