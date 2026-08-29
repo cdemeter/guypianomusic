@@ -1,9 +1,8 @@
-// Astro config — Tailwind 4 is wired via PostCSS (see postcss.config.mjs)
-// instead of @tailwindcss/vite, because the Vite-8 plugin path is currently
-// unstable. We can switch back when @tailwindcss/vite stabilizes for Vite 8.
+// Astro config — Tailwind 4 is wired via the Vite plugin.
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
+import tailwindcss from '@tailwindcss/vite';
 
 // The build can be deployed at a sub-path by setting BASE_URL (e.g. "/stg/").
 // Defaults to "/" for production builds at the site root.
@@ -23,4 +22,7 @@ export default defineConfig({
       },
     }),
   ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });

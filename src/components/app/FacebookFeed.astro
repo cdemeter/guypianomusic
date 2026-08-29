@@ -1,0 +1,51 @@
+---
+/**
+ * FacebookFeed — wrapper for a Facebook Page feed widget (Elfsight / SociableKIT).
+ *
+ * TODO(phase-5): Once a Facebook Page is created for Guy, paste the embed
+ * snippet from the chosen provider into the marked slot below. Until then,
+ * this component renders a graceful placeholder.
+ *
+ * Full integration (RSS sync, buy buttons, etc.) is scoped for Phase 10.
+ */
+import Heading from '../ds/Heading.astro';
+import Tag from '../ds/Tag.astro';
+import Icon from '../ds/Icon.astro';
+
+interface Props {
+  /** Optional override heading. */
+  heading?: string;
+}
+
+const { heading = 'On Facebook' } = Astro.props;
+
+// TODO: set this to true once the embed snippet is pasted below.
+const hasLiveFeed = false;
+---
+
+<section class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10">
+  <Tag tone="rose" class="mb-3">Social</Tag>
+  <Heading level={2} size="md" tone="ink">{heading}</Heading>
+
+  {hasLiveFeed ? (
+    <div class="mt-6">
+      {/* ──────────────────────────────────────────────────────────
+          PASTE FACEBOOK EMBED SNIPPET HERE
+          Provider: Elfsight (free tier) or SociableKIT
+          Steps:
+            1. Create account at elfsight.com or sociablekit.com
+            2. Connect Guy's Facebook Page
+            3. Copy the embed <script> + <div> block
+            4. Paste below, set hasLiveFeed = true
+          ────────────────────────────────────────────────────────── */}
+    </div>
+  ) : (
+    <div class="mt-6 rounded-xl border border-dashed border-ink/15 p-8 text-center">
+      <Icon name="lucide:facebook" size="xl" tone="ink-muted" class="mx-auto" />
+      <p class="mt-4 text-sm text-ink-muted max-w-md mx-auto">
+        Facebook feed coming soon. Once a Facebook Page is set up,
+        Guy's latest posts will appear here automatically.
+      </p>
+    </div>
+  )}
+</section>

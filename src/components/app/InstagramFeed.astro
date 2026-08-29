@@ -1,0 +1,49 @@
+---
+/**
+ * InstagramFeed — wrapper for the Behold Instagram widget.
+ *
+ * TODO(phase-5): Once Guy's Instagram account is confirmed, create a
+ * Behold widget at behold.so and paste the embed snippet below.
+ * Behold free tier: up to 4 posts, no watermark.
+ */
+import Heading from '../ds/Heading.astro';
+import Tag from '../ds/Tag.astro';
+import Icon from '../ds/Icon.astro';
+
+interface Props {
+  /** Optional override heading. */
+  heading?: string;
+}
+
+const { heading = 'On Instagram' } = Astro.props;
+
+// TODO: set this to true once the Behold embed snippet is pasted below.
+const hasLiveFeed = false;
+---
+
+<section class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10">
+  <Tag tone="secondary" class="mb-3">Social</Tag>
+  <Heading level={2} size="md" tone="ink">{heading}</Heading>
+
+  {hasLiveFeed ? (
+    <div class="mt-6">
+      {/* ──────────────────────────────────────────────────────────
+          PASTE BEHOLD EMBED SNIPPET HERE
+          Steps:
+            1. Go to behold.so
+            2. Connect Guy's Instagram account
+            3. Choose layout (grid recommended for this site)
+            4. Copy the embed <script> tag
+            5. Paste below, set hasLiveFeed = true
+          ────────────────────────────────────────────────────────── */}
+    </div>
+  ) : (
+    <div class="mt-6 rounded-xl border border-dashed border-ink/15 p-8 text-center">
+      <Icon name="lucide:instagram" size="xl" tone="ink-muted" class="mx-auto" />
+      <p class="mt-4 text-sm text-ink-muted max-w-md mx-auto">
+        Instagram feed coming soon. Guy's latest posts will appear here
+        once the Behold widget is configured.
+      </p>
+    </div>
+  )}
+</section>

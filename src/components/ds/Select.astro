@@ -1,0 +1,79 @@
+---
+/**
+ * Select — DS dropdown. Pass `options` as array of { value, label }.
+ * Optional `placeholder` adds a disabled first option that prompts a choice.
+ */
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  options: Option[];
+  required?: boolean;
+  value?: string;
+  placeholder?: string;
+  helpText?: string;
+  error?: string;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  options,
+  required = false,
+  value,
+  placeholder,
+  helpText,
+  error,
+  class: className = '',
+} = Astro.props;
+---
+
+<div class:list={['flex flex-col gap-1.5', className]}>
+  <label for={id} class="text-xs uppercase tracking-widest text-ink-muted font-medium">
+    {label}
+    {required && <span class="text-rose ml-1" aria-hidden="true">*</span>}
+  </label>
+  <div class="relative">
+    <select
+      id={id}
+      name={name}
+      required={required}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={error ? `${id}-error` : helpText ? `${id}-help` : undefined}
+      class:list={[
+        'h-11 w-full pl-4 pr-10 rounded-full bg-night ring-1 ring-inset',
+        'text-ink appearance-none',
+        'transition-[box-shadow,ring] duration-200',
+        'focus:outline-none focus:ring-primary',
+        error ? 'ring-rose' : 'ring-ink/20',
+      ]}
+    >
+      {placeholder && (
+        <option value="" disabled selected={!value}>{placeholder}</option>
+      )}
+      {options.map((opt) => (
+        <option value={opt.value} selected={value === opt.value}>{opt.label}</option>
+      ))}
+    </select>
+    {/* Caret indicator. Pointer-events: none so the native select still owns the click. */}
+    <svg
+      class="absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted pointer-events-none"
+      viewBox="0 0 16 16" fill="none" aria-hidden="true"
+    >
+      <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+  {error && (
+    <p id={`${id}-error`} class="text-xs text-rose mt-0.5">{error}</p>
+  )}
+  {!error && helpText && (
+    <p id={`${id}-help`} class="text-xs text-ink-muted mt-0.5">{helpText}</p>
+  )}
+</div>

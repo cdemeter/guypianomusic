@@ -61,8 +61,9 @@ const upcomingEvents = (await getCollection('events', ({ data }) =>
       </p>
 
       <div class="mt-10 flex flex-wrap items-center gap-4">
-        <ListenButton href={resolve('/music')} size="lg" />
-        <BookLessonButton href={resolve('/lessons')} size="lg" />
+        {/* These components resolve BASE_URL themselves — pass raw paths. */}
+        <ListenButton href="/music" size="lg" />
+        <BookLessonButton href="/interview" size="lg" />
       </div>
     </Container>
   </section>
@@ -155,7 +156,7 @@ const upcomingEvents = (await getCollection('events', ({ data }) =>
           precedes any commitment — no pressure, just a conversation about goals.
         </p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <BookLessonButton href={resolve('/lessons')} size="md" />
+          <BookLessonButton href="/interview" size="md" />
           <Button href={resolve('/about')} variant="ghost" size="md">
             About Guy
             <Icon slot="trailing" name="lucide:arrow-right" size="sm" />

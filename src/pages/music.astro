@@ -1,52 +1,81 @@
 ---
+/**
+ * /music — Full discography from the `tracks` content collection.
+ *
+ * Layout:
+ *   1. Hero-ish intro with heading + streaming-platform row.
+ *   2. Track grid (TrackCard) sorted by releaseDate desc.
+ *   3. Graceful empty state when no tracks exist yet.
+ */
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
-import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import Icon from '../components/ds/Icon.astro';
+import TrackCard from '../components/app/TrackCard.astro';
+import StreamingLinks from '../components/app/StreamingLinks.astro';
+import BandcampEmbed from '../components/app/BandcampEmbed.astro';
+import YouTubeEmbed from '../components/app/YouTubeEmbed.astro';
 
-const resolve = (path: string) => {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return base + path;
-};
+const tracks = (await getCollection('tracks')).sort(
+  (a, b) => b.data.releaseDate.getTime() - a.data.releaseDate.getTime(),
+);
 ---
 
 <Layout
   title="Music"
-  description="Listen to Guy Palazzolo's discography, sample tracks, and embedded players from your favorite streaming service."
+  description="Guy Palazzolo's discography — original compositions and recordings. Listen on Spotify, Apple Music, and everywhere you stream."
 >
-  <section class="pt-24 pb-32 sm:pt-32">
+  <section class="pt-24 pb-16 sm:pt-32">
     <Container>
-      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+      <Tag tone="primary" class="mb-6">Discography</Tag>
 
-      <Heading level={1} size="3xl" tone="primary">
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
         Music
       </Heading>
 
       <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
-        Discography, sample tracks, and streaming links will land here.
-        For now, this is a stub — the real page arrives in
-        <span class="text-accent font-medium">Phase 5</span> once the content
-        schemas (Phase 3) and hero carousel (Phase 4) are in place.
+        Original compositions and recordings spanning two decades. Pick a track
+        below or find Guy on your platform of choice.
       </p>
 
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <Button href={resolve('/')} variant="outline" size="md">
-          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
-          Back home
-        </Button>
-        <Button href={resolve('/contact')} variant="ghost" size="md">
-          Booking inquiries
-          <Icon slot="trailing" name="lucide:mail" class="h-4 w-4" />
-        </Button>
+      <div class="mt-8">
+        <StreamingLinks size="sm" />
       </div>
+    </Container>
+  </section>
 
-      <hr class="mt-16 border-ink/10" />
+  <section class="pb-20">
+    <Container>
+      {tracks.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {tracks.map((track) => (
+            <TrackCard track={track} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+          <Icon name="lucide:disc-3" size="xl" tone="ink-muted" class="mx-auto" />
+          <p class="mt-4 text-ink-muted">
+            No tracks published yet — check back soon, or
+            <a href="/contact" class="text-primary hover:text-primary-soft underline underline-offset-4 ml-1">
+              get in touch
+            </a>
+            to hear unreleased material.
+          </p>
+        </div>
+      )}
+    </Container>
+  </section>
 
-      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
-        Stub page · /music
-      </p>
+  {/* Bandcamp + YouTube embeds */}
+  <section class="pb-32">
+    <Container>
+      <div class="grid gap-6 md:grid-cols-2">
+        <BandcampEmbed />
+        <YouTubeEmbed />
+      </div>
     </Container>
   </section>
 </Layout>

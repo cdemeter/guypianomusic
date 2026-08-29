@@ -1,0 +1,60 @@
+---
+/**
+ * Textarea — DS multi-line input. Mirrors Input's API.
+ */
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  rows?: number;
+  required?: boolean;
+  placeholder?: string;
+  value?: string;
+  helpText?: string;
+  error?: string;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  rows = 5,
+  required = false,
+  placeholder,
+  value,
+  helpText,
+  error,
+  class: className = '',
+} = Astro.props;
+---
+
+<div class:list={['flex flex-col gap-1.5', className]}>
+  <label for={id} class="text-xs uppercase tracking-widest text-ink-muted font-medium">
+    {label}
+    {required && <span class="text-rose ml-1" aria-hidden="true">*</span>}
+  </label>
+  <textarea
+    id={id}
+    name={name}
+    rows={rows}
+    required={required}
+    placeholder={placeholder}
+    aria-invalid={error ? 'true' : undefined}
+    aria-describedby={error ? `${id}-error` : helpText ? `${id}-help` : undefined}
+    class:list={[
+      'px-4 py-3 rounded-xl bg-night ring-1 ring-inset',
+      'text-ink placeholder:text-ink-muted/60',
+      'transition-[box-shadow,ring] duration-200',
+      'focus:outline-none focus:ring-primary',
+      'resize-y min-h-[8rem]',
+      error ? 'ring-rose' : 'ring-ink/20',
+    ]}
+  >{value}</textarea>
+  {error && (
+    <p id={`${id}-error`} class="text-xs text-rose mt-0.5">{error}</p>
+  )}
+  {!error && helpText && (
+    <p id={`${id}-help`} class="text-xs text-ink-muted mt-0.5">{helpText}</p>
+  )}
+</div>

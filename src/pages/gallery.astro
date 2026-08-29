@@ -1,48 +1,119 @@
 ---
+/**
+ * /gallery — Photo + video grid from the `gallery` content collection.
+ *
+ * Layout: responsive masonry-ish grid (CSS columns). Photos render via
+ * astro:assets Image (responsive WebP). Videos render as thumbnail with
+ * play overlay linking to the source URL. Lightbox-ready markup (Phase 8).
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
-import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import Icon from '../components/ds/Icon.astro';
 
-const resolve = (path: string) => {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return base + path;
-};
+const gallery = (await getCollection('gallery')).sort(
+  (a, b) => (a.data.order ?? 0) - (b.data.order ?? 0)
+);
+
+// Helper to check if src is an image object (not a string URL)
+const isImage = (src: any): src is { src: string } => typeof src === 'object' && src !== null && 'src' in src;
 ---
 
 <Layout
   title="Gallery"
   description="Photographs and videos of Guy Palazzolo — performances, sessions, behind-the-scenes."
 >
-  <section class="pt-24 pb-32 sm:pt-32">
+  <section class="pt-24 pb-16 sm:pt-32">
     <Container>
-      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+      <Tag tone="primary" class="mb-6">Gallery</Tag>
 
-      <Heading level={1} size="3xl" tone="primary">
-        Gallery
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        In frame
       </Heading>
 
       <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
-        Photographs and video highlights with a lightbox view will land here.
-        The real page arrives in
-        <span class="text-accent font-medium">Phase 5</span> with responsive
-        images via Astro's image pipeline.
+        Performance photographs, session snapshots, and video highlights.
       </p>
+    </Container>
+  </section>
 
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <Button href={resolve('/')} variant="outline" size="md">
-          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
-          Back home
-        </Button>
-      </div>
+  <section class="pb-32">
+    <Container>
+      {gallery.length > 0 ? (
+        <div class="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
+          {gallery.map((item) => {
+            const { type, src, caption, thumbnail } = item.data;
 
-      <hr class="mt-16 border-ink/10" />
+            if (type === 'photo' && isImage(src)) {
+              return (
+                <figure class="break-inside-avoid rounded-xl overflow-hidden ring-1 ring-ink/10 group">
+                  <Image
+                    src={src}
+                    alt={caption}
+                    width={960}
+                    height={720}
+                    widths={[480, 720, 960]}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    format="webp"
+                    quality={85}
+                    class="block w-full h-auto transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                  <figcaption class="px-4 py-2 text-xs text-ink-muted bg-haze/60">
+                    {caption}
+                  </figcaption>
+                </figure>
+              );
+            }
 
-      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
-        Stub page · /gallery
-      </p>
+            // Video: render thumbnail (or placeholder) with play overlay.
+            return (
+              <figure class="break-inside-avoid rounded-xl overflow-hidden ring-1 ring-ink/10 group relative">
+                {thumbnail ? (
+                  <Image
+                    src={thumbnail}
+                    alt={caption}
+                    width={720}
+                    height={480}
+                    widths={[480, 720]}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    format="webp"
+                    quality={85}
+                    class="block w-full h-auto"
+                  />
+                ) : (
+                  <div class="w-full aspect-video bg-gradient-to-br from-secondary/30 to-primary/20 flex items-center justify-center">
+                    <Icon name="lucide:video" size="2xl" tone="ink-muted" />
+                  </div>
+                )}
+                <a
+                  href={typeof src === 'string' ? src : '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="absolute inset-0 flex items-center justify-center bg-night/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label={`Play video: ${caption}`}
+                >
+                  <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary text-night">
+                    <Icon name="lucide:play" size="lg" />
+                  </span>
+                </a>
+                <figcaption class="px-4 py-2 text-xs text-ink-muted bg-haze/60">
+                  {caption}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+          <Icon name="lucide:image" size="xl" tone="ink-muted" class="mx-auto" />
+          <p class="mt-4 text-ink-muted">
+            Gallery photos and videos coming soon.
+          </p>
+        </div>
+      )}
     </Container>
   </section>
 </Layout>

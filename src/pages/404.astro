@@ -1,0 +1,79 @@
+---
+/**
+ * /404 — Not Found. Astro picks this file up automatically when no other
+ * route matches in a static build (configured Apache .htaccess can route
+ * all 404s here too).
+ *
+ * Tone: musical pun + graceful re-routing. No noise, no apology spiral.
+ */
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Tag from '../components/ds/Tag.astro';
+import Button from '../components/ds/Button.astro';
+import Icon from '../components/ds/Icon.astro';
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+
+const quickLinks = [
+  { href: '/',             label: 'Home',          icon: 'lucide:home'      },
+  { href: '/music',        label: 'Music',         icon: 'lucide:music'     },
+  { href: '/performances', label: 'Performances',  icon: 'lucide:calendar'  },
+  { href: '/lessons',      label: 'Lessons',       icon: 'lucide:piano'     },
+  { href: '/about',        label: 'About',         icon: 'lucide:user'      },
+  { href: '/contact',      label: 'Contact',       icon: 'lucide:mail'      },
+];
+---
+
+<Layout
+  title="Not Found"
+  description="The page you're looking for doesn't exist."
+  noindex
+>
+  <section class="pt-32 pb-32 sm:pt-40">
+    <Container>
+      <div class="text-center max-w-2xl mx-auto">
+        <Tag tone="rose" class="mb-6">404</Tag>
+
+        <p class="font-mono text-7xl sm:text-8xl text-primary leading-none mb-2 select-none" aria-hidden="true">
+          ♪&nbsp;?&nbsp;♬
+        </p>
+
+        <Heading level={1} size="2xl" tone="ink" class="mt-6">
+          This note is off the page
+        </Heading>
+
+        <p class="mt-6 text-lg text-ink-muted leading-relaxed">
+          The URL doesn't correspond to any page on this site. It may have moved,
+          been renamed, or never existed in this key. Try one of these instead:
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Button href={resolve('/')} variant="primary" size="md">
+            <Icon slot="leading" name="lucide:arrow-left" size="sm" />
+            Back home
+          </Button>
+          <Button href={resolve('/contact')} variant="ghost" size="md">
+            Report a broken link
+            <Icon slot="trailing" name="lucide:mail" size="sm" />
+          </Button>
+        </div>
+      </div>
+
+      <div class="mt-16 grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+        {quickLinks.map((l) => (
+          <a
+            href={resolve(l.href)}
+            class="flex items-center gap-3 rounded-xl bg-haze/60 ring-1 ring-ink/10 px-4 py-3 text-sm text-ink-muted hover:text-primary hover:bg-haze transition-colors"
+          >
+            <Icon name={l.icon} size="sm" />
+            {l.label}
+          </a>
+        ))}
+      </div>
+    </Container>
+  </section>
+</Layout>

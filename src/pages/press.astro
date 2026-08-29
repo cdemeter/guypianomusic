@@ -1,0 +1,275 @@
+---
+/**
+ * /press — Electronic Press Kit. Designed for journalists, venue bookers,
+ * and event planners who need quick access to bio variations, press quotes,
+ * high-res photos, and downloadable assets (EPK PDF, tech rider).
+ *
+ * Layout:
+ *   1. Intro + primary "Press inquiries" CTA
+ *   2. Press quotes (from `press` collection; graceful empty state)
+ *   3. Bio variations (short / medium / long, copy-buttonable)
+ *   4. Press photos placeholder
+ *   5. EPK PDF + tech rider download placeholders
+ *
+ * Real photos, real EPK PDF, real tech rider PDF land in Phase 8 (Polish) when
+ * assets are ready. The page renders cleanly today with the placeholders.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Button from '../components/ds/Button.astro';
+import Tag from '../components/ds/Tag.astro';
+import Icon from '../components/ds/Icon.astro';
+import Prose from '../components/ds/Prose.astro';
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+
+// Press quotes, sorted most recent first.
+const quotes = (await getCollection('press')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+// Bio variations. Each is a copy-paste-friendly canonical version of the bio
+// for journalists / venue programs / one-liners.
+const bios = [
+  {
+    id: 'short',
+    label: 'Short (1 line)',
+    text: 'Guy Palazzolo is a San Francisco Bay Area pianist, vocalist, songwriter, and instructor with over twenty years of performance and eighteen years of teaching.',
+  },
+  {
+    id: 'medium',
+    label: 'Medium (~50 words)',
+    text: 'Guy Palazzolo is a pianist, vocalist, songwriter, and instructor based in the San Francisco Bay Area. For over twenty years he has performed elegant arrangements of popular classics from the 1930s onward at weddings, banquets, and benefits, while teaching more than forty students across the South Bay.',
+  },
+  {
+    id: 'long',
+    label: 'Long (~110 words)',
+    text:
+      "Guy Palazzolo is a pianist, vocalist, songwriter, and instructor based in the San Francisco Bay Area. For over twenty years he has provided live music for weddings, quinceañeras, retirement parties, corporate events, association banquets, and charity dinners at venues including the Silver Creek Valley Country Club. As an eighteen-year piano instructor with more than forty active students across the South Bay, Guy also coaches vocalists preparing to play and sing simultaneously in performance. He has dedicated himself to the songwriting craft for nearly a decade, and serves as musical director for Christopher Demeter, a multi-instrumentalist and producer also based in the Bay Area.",
+  },
+];
+
+// Press photo placeholders. Real photos land in Phase 8 (Polish).
+const pressPhotos = [
+  { id: 'portrait', label: 'Studio portrait (3000×3000)' },
+  { id: 'live',     label: 'Live performance (4000×2667)' },
+  { id: 'piano',    label: 'At the piano (3500×2333)' },
+];
+---
+
+<Layout
+  title="Press & EPK"
+  description="Electronic Press Kit for Guy Palazzolo — bios, press quotes, high-res photos, and downloadable assets for journalists and venue bookers."
+>
+  <section class="pt-24 pb-16 sm:pt-32">
+    <Container>
+      <Tag tone="primary" class="mb-6">Press</Tag>
+
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        Electronic Press Kit
+      </Heading>
+
+      <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
+        Bios, quotes, high-res photos, and downloadable assets for journalists,
+        venue bookers, and event planners. Need something specific that isn't here?
+        Reach out directly.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <Button href={resolve('/contact')} variant="primary" size="md">
+          <Icon slot="leading" name="lucide:mail" size="sm" />
+          Press inquiries
+        </Button>
+        <Button href="#downloads" variant="outline" size="md">
+          Downloads
+          <Icon slot="trailing" name="lucide:arrow-down" size="sm" />
+        </Button>
+      </div>
+    </Container>
+  </section>
+
+  {/* ============ PRESS QUOTES ============ */}
+  <section class="py-16">
+    <Container>
+      <div class="flex items-end justify-between gap-6 mb-10 flex-wrap">
+        <div>
+          <Tag tone="rose" class="mb-3">Quotes</Tag>
+          <Heading level={2} size="lg" tone="ink">What people say</Heading>
+        </div>
+      </div>
+
+      {quotes.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2">
+          {quotes.map((q) => (
+            <figure class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8">
+              <Icon name="lucide:quote" size="lg" tone="primary" class="mb-4" />
+              <blockquote class="text-lg text-ink leading-snug font-display">
+                <p>&ldquo;{q.data.quote}&rdquo;</p>
+              </blockquote>
+              <figcaption class="mt-5 text-sm text-ink-muted">
+                {q.data.link ? (
+                  <a href={q.data.link} target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors">
+                    {q.data.source}
+                    <Icon name="lucide:external-link" size="xs" class="inline-block ml-1 align-baseline" />
+                  </a>
+                ) : (
+                  q.data.source
+                )}
+                <span class="mx-2 text-ink-muted/40">·</span>
+                <time datetime={q.data.date.toISOString()}>
+                  {q.data.date.toLocaleString('en-US', { month: 'long', year: 'numeric' })}
+                </time>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+          <Icon name="lucide:quote" size="xl" tone="ink-muted" class="mx-auto" />
+          <p class="mt-4 text-ink-muted">
+            No press quotes published yet. Coverage from journalists, venue
+            programs, and association newsletters will land here.
+          </p>
+        </div>
+      )}
+    </Container>
+  </section>
+
+  {/* ============ BIO VARIATIONS ============ */}
+  <section class="py-16">
+    <Container>
+      <div class="mb-10">
+        <Tag tone="secondary" class="mb-3">Bios</Tag>
+        <Heading level={2} size="lg" tone="ink">Bio variations</Heading>
+        <p class="mt-2 text-sm text-ink-muted max-w-2xl">
+          Three canonical lengths. Click "Copy" on any one to paste into a program,
+          a website, or a press release.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        {bios.map((b) => (
+          <article class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8">
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <Tag tone="neutral">{b.label}</Tag>
+              <button
+                type="button"
+                class="copy-bio inline-flex items-center gap-2 text-sm text-ink-muted hover:text-primary transition-colors"
+                data-bio-id={b.id}
+              >
+                <Icon name="lucide:copy" size="xs" />
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <Prose>
+              <p id={`bio-${b.id}`}>{b.text}</p>
+            </Prose>
+          </article>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  {/* ============ PRESS PHOTOS ============ */}
+  <section class="py-16">
+    <Container>
+      <div class="mb-10">
+        <Tag tone="accent" class="mb-3">Photos</Tag>
+        <Heading level={2} size="lg" tone="ink">Press photos</Heading>
+        <p class="mt-2 text-sm text-ink-muted max-w-2xl">
+          High-resolution images suitable for print or web. Right-click to download
+          (or use the explicit download link below each).
+        </p>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {pressPhotos.map((p) => (
+          <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 overflow-hidden flex flex-col">
+            <div class="aspect-[4/5] bg-gradient-to-br from-secondary/20 via-primary/10 to-accent/20 flex items-center justify-center">
+              <Icon name="lucide:image" size="2xl" tone="ink-muted" />
+            </div>
+            <div class="p-5 flex items-center justify-between gap-3">
+              <p class="text-sm text-ink-muted">{p.label}</p>
+              <span class="text-xs text-ink-muted/60">soon</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  {/* ============ DOWNLOADS ============ */}
+  <section id="downloads" class="py-16 scroll-mt-24">
+    <Container>
+      <div class="mb-10">
+        <Tag tone="primary" class="mb-3">Downloads</Tag>
+        <Heading level={2} size="lg" tone="ink">EPK & technical rider</Heading>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <article class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 flex items-start gap-4">
+          <Icon name="lucide:file-text" size="xl" tone="primary" class="shrink-0 mt-1" />
+          <div class="flex-1">
+            <Heading level={3} size="sm" tone="ink">Full EPK (PDF)</Heading>
+            <p class="mt-2 text-sm text-ink-muted">
+              Single-document press kit: long bio, three sample photos, contact, key links.
+            </p>
+            <p class="mt-3 text-xs uppercase tracking-widest text-ink-muted">Coming in Phase 8</p>
+          </div>
+        </article>
+
+        <article class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 flex items-start gap-4">
+          <Icon name="lucide:speaker" size="xl" tone="primary" class="shrink-0 mt-1" />
+          <div class="flex-1">
+            <Heading level={3} size="sm" tone="ink">Tech rider (PDF)</Heading>
+            <p class="mt-2 text-sm text-ink-muted">
+              Stage plot, instrument requirements, monitoring, and house-PA expectations
+              for venue technical staff.
+            </p>
+            <p class="mt-3 text-xs uppercase tracking-widest text-ink-muted">Coming in Phase 8</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="mt-10 text-sm text-ink-muted text-center">
+        Need something else? <a href={resolve('/contact')} class="text-primary hover:text-primary-soft underline underline-offset-4">Reach out directly</a>.
+      </p>
+    </Container>
+  </section>
+</Layout>
+
+<script>
+  /**
+   * Copy-bio buttons. Pure progressive enhancement — server-rendered prose
+   * remains selectable without JS; this just speeds up the common case.
+   */
+  document.querySelectorAll<HTMLButtonElement>('.copy-bio').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.bioId;
+      if (!id) return;
+      const el = document.getElementById(`bio-${id}`);
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.textContent ?? '');
+        const labelEl = btn.querySelector('.copy-label');
+        if (labelEl) {
+          const original = labelEl.textContent;
+          labelEl.textContent = 'Copied!';
+          setTimeout(() => { labelEl.textContent = original; }, 1500);
+        }
+      } catch {
+        // Clipboard API blocked — fall back to selecting the text so the user can ⌘C.
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+    });
+  });
+</script>

@@ -1,0 +1,49 @@
+---
+/**
+ * BandcampEmbed — wrapper for Bandcamp's official iframe embed.
+ *
+ * Bandcamp provides embed codes via their "Share" → "Embed" flow on each
+ * album/track page. This component wraps that iframe in a responsive container.
+ *
+ * TODO(phase-5): Once Guy has a Bandcamp page, paste the embed URL or
+ * album slug. Full integration (RSS feed, buy buttons) stays in Phase 10.
+ */
+import Heading from '../ds/Heading.astro';
+import Tag from '../ds/Tag.astro';
+import Icon from '../ds/Icon.astro';
+
+interface Props {
+  /** Bandcamp embed URL (e.g. https://bandcamp.com/EmbeddedPlayer/album=12345). */
+  embedUrl?: string;
+  /** Optional heading override. */
+  heading?: string;
+  /** Height of the iframe. Default 400px for album, 120px for track. */
+  height?: string;
+}
+
+const { embedUrl = '', heading = 'On Bandcamp', height = '400px' } = Astro.props;
+---
+
+<div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8">
+  <Tag tone="accent" class="mb-3">Bandcamp</Tag>
+  <Heading level={3} size="sm" tone="ink" class="mb-4">{heading}</Heading>
+
+  {embedUrl ? (
+    <div class="relative w-full rounded-xl overflow-hidden" style={`min-height: ${height};`}>
+      <iframe
+        src={embedUrl}
+        title="Bandcamp embed"
+        class="absolute inset-0 w-full h-full border-0"
+        loading="lazy"
+        seamless
+      />
+    </div>
+  ) : (
+    <div class="rounded-xl border border-dashed border-ink/15 p-6 text-center">
+      <Icon name="lucide:disc-3" size="lg" tone="ink-muted" class="mx-auto" />
+      <p class="mt-3 text-sm text-ink-muted">
+        Bandcamp embed coming soon. Full storefront integration in Phase 10.
+      </p>
+    </div>
+  )}
+</div>

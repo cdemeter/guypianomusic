@@ -1,48 +1,227 @@
 ---
+/**
+ * /contact — get-in-touch page.
+ *
+ * Form submits to Web3Forms (https://web3forms.com — free, no backend,
+ * spam-protected). Submissions forward to Guy's email; the form works
+ * without JavaScript via native browser submit.
+ *
+ * Setup (one-time, by Guy/Chris):
+ *   1. Create a free Web3Forms account at https://web3forms.com.
+ *   2. Generate an access key for guypianomusic.com.
+ *   3. Set the env var before building / in CI:
+ *        PUBLIC_WEB3FORMS_ACCESS_KEY=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ *      Astro inlines PUBLIC_* env vars into the static HTML at build time.
+ *      (Web3Forms access keys are public submission tokens by design — they
+ *      are not secrets, so client-side exposure is intentional.)
+ *   4. Until the key is set, the form falls back to the WEB3FORMS_PLACEHOLDER
+ *      constant below and submissions will fail with a clear error.
+ *
+ * On successful submission, Web3Forms redirects to /thank-you.
+ *
+ * Phase 13c (AI Integrations) will layer a Cloudflare Worker on top to
+ * classify submissions and draft auto-reply suggestions for Guy — Web3Forms
+ * stays in front so the form keeps working with zero JS.
+ */
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
-import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import Button from '../components/ds/Button.astro';
+import Icon from '../components/ds/Icon.astro';
+import Input from '../components/ds/Input.astro';
+import Select from '../components/ds/Select.astro';
+import Textarea from '../components/ds/Textarea.astro';
 
-const resolve = (path: string) => {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return base + path;
-};
+const WEB3FORMS_PLACEHOLDER = 'YOUR_WEB3FORMS_ACCESS_KEY';
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY ?? WEB3FORMS_PLACEHOLDER;
+
+// Resolve a full URL for Web3Forms' redirect param (must be absolute).
+const site = Astro.site?.toString().replace(/\/$/, '') ?? 'https://guypianomusic.com';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const thankYouUrl = `${site}${base}/thank-you`;
+
+const inquiryTypes = [
+  { value: 'lesson',  label: 'Piano lesson inquiry'   },
+  { value: 'event',   label: 'Event booking'          },
+  { value: 'collab',  label: 'Songwriter collaboration' },
+  { value: 'press',   label: 'Press / interview'      },
+  { value: 'other',   label: 'Something else'         },
+];
+
+const socials = [
+  { name: 'Instagram', icon: 'simple-icons:instagram', href: '#' },
+  { name: 'YouTube',   icon: 'simple-icons:youtube',   href: '#' },
+];
 ---
 
 <Layout
   title="Contact"
-  description="Get in touch with Guy Palazzolo — booking inquiries, press requests, lesson questions."
+  description="Get in touch with Guy Palazzolo — booking inquiries, press requests, lesson questions, and songwriter collaborations."
 >
-  <section class="pt-24 pb-32 sm:pt-32">
+  <section class="pt-24 pb-16 sm:pt-32">
     <Container>
-      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+      <Tag tone="primary" class="mb-6">Contact</Tag>
 
-      <Heading level={1} size="3xl" tone="primary">
-        Contact
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        Get in touch
       </Heading>
 
       <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
-        A contact form (and direct email + socials) will land here. The real
-        page arrives in
-        <span class="text-accent font-medium">Phase 5</span> with a
-        spam-protected Web3Forms submission and progressive enhancement.
-      </p>
-
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <Button href={resolve('/')} variant="outline" size="md">
-          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
-          Back home
-        </Button>
-      </div>
-
-      <hr class="mt-16 border-ink/10" />
-
-      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
-        Stub page · /contact
+        Lesson inquiries, event bookings, press requests, songwriter collaborations —
+        all roads lead here. Use the form below or pick the channel that suits you.
       </p>
     </Container>
   </section>
+
+  <section class="pb-32">
+    <Container>
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16 items-start">
+
+        {/* ============ FORM ============ */}
+        <form
+          action="https://api.web3forms.com/submit"
+          method="POST"
+          class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10 space-y-6"
+        >
+          {/* Web3Forms required: access key. Public token by design. */}
+          <input type="hidden" name="access_key" value={accessKey} />
+          {/* Honeypot. Bots fill it; humans don't see it. */}
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" />
+          {/* Where to send the user after a successful submission. */}
+          <input type="hidden" name="redirect" value={thankYouUrl} />
+          {/* Email subject line for Guy's inbox. JS upgrades this with the inquiry-type. */}
+          <input type="hidden" name="subject" value="[guypianomusic.com] New inquiry" id="form-subject" />
+          {/* Optional Web3Forms feature: replyto auto-resolves from a field named 'email'. */}
+
+          <Input
+            id="contact-name"
+            name="name"
+            label="Your name"
+            required
+            autocomplete="name"
+          />
+
+          <Input
+            id="contact-email"
+            name="email"
+            label="Email"
+            type="email"
+            required
+            autocomplete="email"
+          />
+
+          <Select
+            id="contact-inquiry"
+            name="inquiry_type"
+            label="Inquiry type"
+            placeholder="Pick the closest match"
+            required
+            options={inquiryTypes}
+          />
+
+          <Input
+            id="contact-subject-line"
+            name="subject_line"
+            label="Subject"
+            placeholder="A few words about what brings you here"
+          />
+
+          <Textarea
+            id="contact-message"
+            name="message"
+            label="Message"
+            required
+            rows={6}
+            placeholder="Anything Guy should know up front — dates, ages, goals, venue size, etc."
+          />
+
+          {accessKey === WEB3FORMS_PLACEHOLDER && (
+            <p class="rounded-xl bg-rose/10 ring-1 ring-rose/30 p-4 text-sm text-rose">
+              <Icon name="lucide:triangle-alert" size="sm" class="inline-block mr-2 align-text-bottom" />
+              The form's access key isn't configured. Submissions will fail until
+              <code class="font-mono text-xs mx-1">PUBLIC_WEB3FORMS_ACCESS_KEY</code>
+              is set in the build environment.
+            </p>
+          )}
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <p class="text-xs text-ink-muted">
+              By submitting you agree to be contacted at the email above. No marketing list.
+            </p>
+            <Button type="submit" variant="primary" size="md">
+              Send
+              <Icon slot="trailing" name="lucide:send" size="sm" />
+            </Button>
+          </div>
+        </form>
+
+        {/* ============ ALT-CONTACT COLUMN ============ */}
+        <aside class="space-y-6 lg:sticky lg:top-24">
+          <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6">
+            <h2 class="text-xs uppercase tracking-widest text-ink-muted mb-4">Or reach out directly</h2>
+            <ul class="space-y-3 text-sm">
+              <li>
+                <a href="/lessons" class="inline-flex items-center gap-2 text-ink hover:text-primary transition-colors">
+                  <Icon name="lucide:calendar" size="sm" />
+                  Book a lesson
+                </a>
+              </li>
+              <li>
+                <a href="/press" class="inline-flex items-center gap-2 text-ink hover:text-primary transition-colors">
+                  <Icon name="lucide:file-text" size="sm" />
+                  Press kit
+                </a>
+              </li>
+              {socials.map((s) => (
+                <li>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 text-ink hover:text-primary transition-colors"
+                  >
+                    <Icon name={s.icon} size="sm" />
+                    {s.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6">
+            <h2 class="text-xs uppercase tracking-widest text-ink-muted mb-3">Response time</h2>
+            <p class="text-sm text-ink-muted leading-relaxed">
+              Guy reads every message personally and replies within a few days.
+              For lesson availability, mentioning your city + week-availability up front
+              speeds things up.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </Container>
+  </section>
 </Layout>
+
+<script>
+  /**
+   * Tiny progressive-enhancement layer:
+   *   1. Mirrors the chosen inquiry-type into the hidden 'subject' field so Guy's
+   *      inbox can filter/sort by inquiry kind.
+   *   2. No client-side validation here — native HTML5 validation is already on.
+   */
+  const inquiry = document.getElementById('contact-inquiry') as HTMLSelectElement | null;
+  const subject = document.getElementById('form-subject') as HTMLInputElement | null;
+  const labelMap: Record<string, string> = {
+    lesson: 'Lesson inquiry',
+    event:  'Event booking',
+    collab: 'Songwriter collaboration',
+    press:  'Press / interview',
+    other:  'Inquiry',
+  };
+  inquiry?.addEventListener('change', () => {
+    if (!subject) return;
+    const label = labelMap[inquiry.value] ?? 'Inquiry';
+    subject.value = `[guypianomusic.com] ${label}`;
+  });
+</script>

@@ -1,0 +1,91 @@
+---
+/**
+ * /reschedule — Makeup lesson scheduling for existing students.
+ *
+ * Embeds a Cal.com calendar configured for lesson rescheduling.
+ * Falls back to a contact link when CALCOM_RESCHEDULE_URL is not set.
+ */
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Button from '../components/ds/Button.astro';
+import Tag from '../components/ds/Tag.astro';
+import Icon from '../components/ds/Icon.astro';
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+
+// Cal.com URL for rescheduling makeup lessons. Set via CALCOM_RESCHEDULE_URL env var.
+const calcomUrl = import.meta.env.CALCOM_RESCHEDULE_URL || '';
+---
+
+<Layout
+  title="Reschedule a Lesson"
+  description="Existing students: reschedule your makeup lesson with Guy Palazzolo. Pick a time that works for you."
+>
+  <section class="pt-24 pb-16 sm:pt-32">
+    <Container>
+      <Tag tone="primary" class="mb-6">Existing Students</Tag>
+
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        Reschedule a lesson
+      </Heading>
+
+      <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
+        Need to reschedule a lesson or book a makeup session? Pick a time below
+        that works for you. If you don't see a slot that fits,
+        <a href={resolve('/contact')} class="text-primary hover:text-primary-soft underline underline-offset-4">
+          get in touch
+        </a>
+        and we'll find one.
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <Button href={resolve('/lessons')} variant="ghost" size="md">
+          <Icon slot="leading" name="lucide:arrow-left" size="sm" />
+          Back to lessons
+        </Button>
+      </div>
+    </Container>
+  </section>
+
+  <section class="pb-32">
+    <Container>
+      <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8">
+        {calcomUrl ? (
+          <div class="relative w-full" style="min-height: 650px;">
+            <iframe
+              src={calcomUrl}
+              title="Reschedule a lesson with Guy"
+              class="absolute inset-0 w-full h-full rounded-xl border-0"
+              loading="lazy"
+              allow="payment"
+            />
+          </div>
+        ) : (
+          <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+            <Icon name="lucide:calendar-clock" size="xl" tone="ink-muted" class="mx-auto" />
+            <Heading level={2} size="md" class="mt-4">
+              Scheduling coming soon
+            </Heading>
+            <p class="mt-3 text-sm text-ink-muted max-w-md mx-auto">
+              The rescheduling calendar is being set up. In the meantime,
+              <a href={resolve('/contact')} class="text-primary hover:text-primary-soft underline underline-offset-4 ml-1">
+                reach out directly
+              </a>
+              to reschedule your lesson.
+            </p>
+            <div class="mt-6">
+              <Button href={resolve('/contact')} variant="primary" size="md">
+                <Icon slot="leading" name="lucide:mail" size="sm" />
+                Contact Guy
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Container>
+  </section>
+</Layout>

@@ -54,7 +54,7 @@ const services: Service[] = [
       "Most students are children, but adults are equally welcome.",
     ],
     pricing: ['$35 per 30-minute lesson'],
-    cta: { label: 'Book a lesson', href: '/contact' },
+    cta: { label: 'Book a free intro meeting', href: '/interview' },
   },
   {
     // TODO(travel-radius): add a bullet for Guy's travel-distance stipulation
@@ -123,7 +123,7 @@ const services: Service[] = [
       </p>
 
       <div class="mt-10 flex flex-wrap items-center gap-4">
-        <BookLessonButton href={resolve('/contact')} size="md" />
+        <BookLessonButton href="/interview" size="md" />
         <Button href="#piano-lessons" variant="outline" size="md">
           See pricing
           <Icon slot="trailing" name="lucide:arrow-down" size="sm" />
@@ -184,27 +184,69 @@ const services: Service[] = [
     </Container>
   </section>
 
-  {/* Cal.com embed placeholder — lands in Phase 5. */}
+  {/* How to book — three paths */}
   <section class="pb-32">
     <Container>
-      <div class="rounded-xl border border-dashed border-ink/15 p-8 sm:p-10 text-center">
-        <Tag tone="accent" class="mb-3">Coming in Phase 5</Tag>
-        <Heading level={2} size="md" class="max-w-xl mx-auto">
-          Real-time booking calendar
+      <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10">
+        <Tag tone="accent" class="mb-3">How to book</Tag>
+        <Heading level={2} size="lg" class="max-w-xl">
+          Three ways to get started
         </Heading>
-        <p class="mt-3 text-sm text-ink-muted max-w-md mx-auto">
-          An embedded Cal.com calendar will live here so prospective students and event
-          planners can grab a free intro slot directly.
+        <p class="mt-3 text-sm text-ink-muted max-w-lg">
+          Whether you're an existing student or looking to join, here's how to move forward.
         </p>
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Button href={resolve('/contact')} variant="outline" size="sm">
-            <Icon slot="leading" name="lucide:mail" size="xs" />
-            Inquire by email
-          </Button>
-          <Button href={resolve('/about')} variant="ghost" size="sm">
-            About Guy
-            <Icon slot="trailing" name="lucide:arrow-right" size="xs" />
-          </Button>
+
+        <div class="mt-8 grid gap-6 sm:grid-cols-3">
+          {/* Path 1: Existing students */}
+          <a
+            href={resolve('/reschedule')}
+            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-primary/40 transition-colors"
+          >
+            <Icon name="lucide:calendar-clock" size="lg" tone="primary" class="mb-4" />
+            <Heading level={3} size="sm" tone="ink">
+              Existing student?
+            </Heading>
+            <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+              Reschedule a lesson or book a makeup session. Pick a time that works for you.
+            </p>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
+              Reschedule
+              <Icon name="lucide:arrow-right" size="xs" />
+            </span>
+          </a>
+
+          {/* Path 2: New students */}
+          <a
+            href={resolve('/interview')}
+            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-primary/40 transition-colors"
+          >
+            <Icon name="lucide:calendar-check" size="lg" tone="accent" class="mb-4" />
+            <Heading level={3} size="sm" tone="ink">
+              New student?
+            </Heading>
+            <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+              Book a free intro meeting — no commitment, just a conversation about goals.
+            </p>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
+              Book intro
+              <Icon name="lucide:arrow-right" size="xs" />
+            </span>
+          </a>
+
+          {/* Path 3: Waitlist (Phase B) */}
+          <div class="rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 opacity-70">
+            <Icon name="lucide:list-ordered" size="lg" tone="ink-muted" class="mb-4" />
+            <Heading level={3} size="sm" tone="ink">
+              Join the waitlist
+            </Heading>
+            <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+              When slots are full, join the waitlist and we'll notify you when a spot opens.
+            </p>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-ink-muted">
+              Coming soon
+              <Icon name="lucide:clock" size="xs" />
+            </span>
+          </div>
         </div>
       </div>
     </Container>

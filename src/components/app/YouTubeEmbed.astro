@@ -1,0 +1,62 @@
+---
+/**
+ * YouTubeEmbed — performant YouTube embed using lite-youtube-embed.
+ *
+ * Loads the YouTube iframe only when the user clicks (or on viewport entry),
+ * saving ~500 KB of JS on initial page load per video.
+ *
+ * Usage:
+ *   <YouTubeEmbed videoId="dQw4w9WgXcQ" title="Performance clip" />
+ *
+ * TODO(phase-5): Install `lite-youtube-embed` npm package and wire the
+ * CSS + JS imports. Build-time YouTube Data API fetch script can populate
+ * a `videos` collection; this component renders individual embeds.
+ */
+import Heading from '../ds/Heading.astro';
+import Tag from '../ds/Tag.astro';
+import Icon from '../ds/Icon.astro';
+
+interface Props {
+  /** YouTube video ID (the part after ?v= in the URL). */
+  videoId?: string;
+  /** Accessible title for the iframe. */
+  title?: string;
+  /** Optional heading for a section wrapper. */
+  heading?: string;
+}
+
+const { videoId = '', title = 'YouTube video', heading } = Astro.props;
+---
+
+{heading && (
+  <div class="mb-4">
+    <Tag tone="rose" class="mb-2">YouTube</Tag>
+    <Heading level={3} size="sm" tone="ink">{heading}</Heading>
+  </div>
+)}
+
+{videoId ? (
+  <div class="rounded-xl overflow-hidden ring-1 ring-ink/10">
+    {/* TODO: install lite-youtube-embed and uncomment:
+        <link rel="stylesheet" href="lite-youtube-embed/src/lite-yt-embed.css" />
+        <script type="module" src="lite-youtube-embed/src/lite-yt-embed.js" />
+        For now, use a standard responsive iframe with loading="lazy". */}
+    <div class="relative w-full" style="padding-bottom: 56.25%;">
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+        title={title}
+        class="absolute inset-0 w-full h-full"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      />
+    </div>
+  </div>
+) : (
+  <div class="rounded-xl border border-dashed border-ink/15 p-6 text-center">
+    <Icon name="lucide:youtube" size="lg" tone="ink-muted" class="mx-auto" />
+    <p class="mt-3 text-sm text-ink-muted">
+      YouTube embed placeholder. Pass a <code class="font-mono text-xs">videoId</code> to render.
+    </p>
+  </div>
+)}

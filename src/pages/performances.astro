@@ -1,52 +1,100 @@
 ---
+/**
+ * /performances — Upcoming + past events from the `events` content collection.
+ *
+ * Two sections:
+ *   1. Upcoming (today onward, soonest first) — with ticket CTA when available.
+ *   2. Past archive (newest first) — greyed-out status tag, no ticket button.
+ * Each section has its own empty state.
+ */
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/ds/Container.astro';
 import Heading from '../components/ds/Heading.astro';
-import Button from '../components/ds/Button.astro';
 import Tag from '../components/ds/Tag.astro';
-import { Icon } from 'astro-icon/components';
+import Icon from '../components/ds/Icon.astro';
+import EventCard from '../components/app/EventCard.astro';
 
-const resolve = (path: string) => {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return base + path;
-};
+const now = Date.now();
+
+const upcoming = (await getCollection('events', ({ data }) =>
+  data.status === 'upcoming' && data.date.getTime() >= now
+)).sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+
+const past = (await getCollection('events', ({ data }) =>
+  data.status === 'past' || data.date.getTime() < now
+)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
 <Layout
   title="Performances"
-  description="Upcoming and past live performances by Guy Palazzolo — concerts, recitals, festivals, sessions."
+  description="Upcoming and past live performances by Guy Palazzolo — concerts, recitals, festivals, private events."
 >
-  <section class="pt-24 pb-32 sm:pt-32">
+  <section class="pt-24 pb-16 sm:pt-32">
     <Container>
-      <Tag tone="accent" class="mb-6">Coming soon</Tag>
+      <Tag tone="primary" class="mb-6">Performances</Tag>
 
-      <Heading level={1} size="3xl" tone="primary">
-        Performances
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        On stage
       </Heading>
 
       <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
-        Upcoming concerts, recitals, and past performance highlights will live here.
-        The real page arrives in
-        <span class="text-accent font-medium">Phase 5</span> once events are
-        modeled as a Content Collection in Phase 3.
+        Upcoming concerts, recitals, and private events — plus an archive of
+        past performances. For booking inquiries,
+        <a href="/contact" class="text-primary hover:text-primary-soft underline underline-offset-4">get in touch</a>.
       </p>
+    </Container>
+  </section>
 
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <Button href={resolve('/')} variant="outline" size="md">
-          <Icon slot="leading" name="lucide:arrow-left" class="h-4 w-4" />
-          Back home
-        </Button>
-        <Button href={resolve('/contact')} variant="ghost" size="md">
-          Booking inquiries
-          <Icon slot="trailing" name="lucide:mail" class="h-4 w-4" />
-        </Button>
+  {/* Upcoming */}
+  <section class="pb-20">
+    <Container>
+      <div class="flex items-center gap-3 mb-8">
+        <Icon name="lucide:calendar-clock" size="md" tone="accent" />
+        <Heading level={2} size="lg" tone="ink">Upcoming</Heading>
       </div>
 
-      <hr class="mt-16 border-ink/10" />
+      {upcoming.length > 0 ? (
+        <div class="grid gap-4">
+          {upcoming.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+          <Icon name="lucide:calendar-clock" size="xl" tone="ink-muted" class="mx-auto" />
+          <p class="mt-4 text-ink-muted">
+            No public performances on the books right now.
+            <a href="/contact" class="text-primary hover:text-primary-soft underline underline-offset-4 ml-1">
+              Get in touch
+            </a>
+            about a private booking.
+          </p>
+        </div>
+      )}
+    </Container>
+  </section>
 
-      <p class="mt-8 text-xs uppercase tracking-widest text-ink-muted">
-        Stub page · /performances
-      </p>
+  {/* Past */}
+  <section class="pb-32">
+    <Container>
+      <div class="flex items-center gap-3 mb-8">
+        <Icon name="lucide:calendar" size="md" tone="ink-muted" />
+        <Heading level={2} size="lg" tone="ink">Past performances</Heading>
+      </div>
+
+      {past.length > 0 ? (
+        <div class="grid gap-4">
+          {past.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+          <Icon name="lucide:calendar" size="xl" tone="ink-muted" class="mx-auto" />
+          <p class="mt-4 text-ink-muted">No past performances recorded yet.</p>
+        </div>
+      )}
     </Container>
   </section>
 </Layout>

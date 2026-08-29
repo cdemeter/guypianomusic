@@ -18,6 +18,8 @@ import Tag from '../components/ds/Tag.astro';
 import Prose from '../components/ds/Prose.astro';
 import Icon from '../components/ds/Icon.astro';
 import BookLessonButton from '../components/app/BookLessonButton.astro';
+import FacebookFeed from '../components/app/FacebookFeed.astro';
+import InstagramFeed from '../components/app/InstagramFeed.astro';
 import photoBio from '../assets/photo-bio.jpg';
 
 const resolve = (path: string) => {
@@ -112,7 +114,7 @@ const facts: { label: string; value: string }[] = [
           </Prose>
 
           <div class="mt-10 flex flex-wrap items-center gap-4">
-            <BookLessonButton href={resolve('/lessons')} size="md" />
+            <BookLessonButton href="/interview" size="md" />
             <Button href={resolve('/contact')} variant="ghost" size="md">
               Press / booking
               <Icon slot="trailing" name="lucide:mail" size="sm" />
@@ -123,24 +125,27 @@ const facts: { label: string; value: string }[] = [
     </Container>
   </section>
 
+  {/* Social feeds */}
+  <section class="pb-20">
+    <Container>
+      <div class="grid gap-6 md:grid-cols-2">
+        <FacebookFeed />
+        <InstagramFeed />
+      </div>
+    </Container>
+  </section>
+
   {/* Future sections: press quotes (from press collection) + downloadable EPK. */}
   <section class="pb-32">
     <Container>
       <div class="rounded-xl border border-dashed border-ink/15 p-8 sm:p-10 text-center">
-        <Tag tone="accent" class="mb-3">Coming in Phase 5</Tag>
+        <Tag tone="accent" class="mb-3">Coming soon</Tag>
         <Heading level={2} size="md" class="max-w-xl mx-auto">
           Press quotes &amp; downloadable EPK
         </Heading>
         <p class="mt-3 text-sm text-ink-muted max-w-md mx-auto">
-          Once the <code class="font-mono text-xs">press</code> collection is populated and the EPK PDF is ready,
-          this section will surface quotes, links, and a one-click download for journalists and bookers.
+          Press quotes and an EPK download for journalists and bookers.
         </p>
-        <div class="mt-6">
-          <Button href={resolve('/')} variant="outline" size="sm">
-            <Icon slot="leading" name="lucide:arrow-left" size="xs" />
-            Back home
-          </Button>
-        </div>
       </div>
     </Container>
   </section>

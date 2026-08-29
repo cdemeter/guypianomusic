@@ -1,0 +1,188 @@
+---
+/**
+ * /interview — Book a call with Guy for various purposes.
+ *
+ * Embeds a Cal.com calendar. Users can select the purpose of their call:
+ * - Intro meeting (for prospective students)
+ * - General purpose call
+ * - Other (with custom reason input)
+ *
+ * Falls back to a contact link when CALCOM_INTERVIEW_URL is not set.
+ */
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Button from '../components/ds/Button.astro';
+import Tag from '../components/ds/Tag.astro';
+import Icon from '../components/ds/Icon.astro';
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+
+// Cal.com URL. Set via CALCOM_INTERVIEW_URL env var.
+const calcomUrl = import.meta.env.CALCOM_INTERVIEW_URL || '';
+---
+
+<Layout
+  title="Book a Call"
+  description="Schedule a call with Guy Palazzolo — intro meetings for prospective students, general consultations, or other purposes."
+>
+  <section class="pt-24 pb-16 sm:pt-32">
+    <Container>
+      <Tag tone="accent" class="mb-6">Schedule a Call</Tag>
+
+      <Heading level={1} size="3xl" tone="primary" class="max-w-3xl">
+        Book a conversation
+      </Heading>
+
+      <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
+        Whether you're considering lessons, have a question, or want to discuss something else — 
+        let's talk. Pick the purpose that fits, and we'll find a time that works.
+      </p>
+
+      <div class="mt-8 grid gap-6 sm:grid-cols-3">
+        <div class="rounded-xl bg-night/40 ring-1 ring-ink/10 p-5">
+          <Icon name="lucide:clock" size="md" tone="accent" class="mb-3" />
+          <Heading level={3} size="sm" tone="ink">15–20 minutes</Heading>
+          <p class="mt-2 text-sm text-ink-muted">
+            A quick chat about goals, experience, and scheduling.
+          </p>
+        </div>
+        <div class="rounded-xl bg-night/40 ring-1 ring-ink/10 p-5">
+          <Icon name="lucide:home" size="md" tone="accent" class="mb-3" />
+          <Heading level={3} size="sm" tone="ink">In your home</Heading>
+          <p class="mt-2 text-sm text-ink-muted">
+            Guy travels to you — San Jose, Campbell, Los Gatos, Santa Clara, Milpitas.
+          </p>
+        </div>
+        <div class="rounded-xl bg-night/40 ring-1 ring-ink/10 p-5">
+          <Icon name="lucide:gift" size="md" tone="accent" class="mb-3" />
+          <Heading level={3} size="sm" tone="ink">Always free</Heading>
+          <p class="mt-2 text-sm text-ink-muted">
+            No cost, no commitment. Just a conversation to see if it's a fit.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <Button href={resolve('/lessons')} variant="ghost" size="md">
+          <Icon slot="leading" name="lucide:arrow-left" size="sm" />
+          Back to lessons
+        </Button>
+      </div>
+    </Container>
+  </section>
+
+  <section class="pb-32">
+    <Container>
+      <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8">
+        {/* Purpose selector */}
+        <div class="mb-6">
+          <label for="call-purpose" class="block text-sm font-medium text-ink mb-2">
+            What's the purpose of your call?
+          </label>
+          <select
+            id="call-purpose"
+            class="w-full max-w-md rounded-lg bg-night/60 ring-1 ring-ink/20 px-4 py-2.5 text-ink focus:ring-2 focus:ring-primary focus:outline-none"
+          >
+            <option value="intro">Intro meeting (prospective student)</option>
+            <option value="general">General purpose call</option>
+            <option value="other">Other (please specify)</option>
+          </select>
+        </div>
+
+        {/* Custom reason input (shown when "Other" is selected) */}
+        <div id="custom-reason-wrapper" class="mb-6 hidden">
+          <label for="custom-reason" class="block text-sm font-medium text-ink mb-2">
+            Please describe the purpose of your call
+          </label>
+          <input
+            type="text"
+            id="custom-reason"
+            placeholder="e.g., Question about recital, scheduling conflict, etc."
+            class="w-full max-w-md rounded-lg bg-night/60 ring-1 ring-ink/20 px-4 py-2.5 text-ink placeholder:text-ink-muted/50 focus:ring-2 focus:ring-primary focus:outline-none"
+          />
+        </div>
+
+        {calcomUrl ? (
+          <div class="relative w-full" style="min-height: 650px;">
+            <iframe
+              id="calcom-iframe"
+              src={calcomUrl}
+              title="Book a call with Guy"
+              class="absolute inset-0 w-full h-full rounded-xl border-0"
+              loading="lazy"
+              allow="payment"
+            />
+          </div>
+        ) : (
+          <div class="rounded-xl border border-dashed border-ink/15 p-10 text-center">
+            <Icon name="lucide:calendar-check" size="xl" tone="ink-muted" class="mx-auto" />
+            <Heading level={2} size="md" class="mt-4">
+              Scheduling coming soon
+            </Heading>
+            <p class="mt-3 text-sm text-ink-muted max-w-md mx-auto">
+              The booking calendar is being set up. In the meantime,
+              <a href={resolve('/contact')} class="text-primary hover:text-primary-soft underline underline-offset-4 ml-1">
+                reach out directly
+              </a>
+              to schedule your free intro meeting.
+            </p>
+            <div class="mt-6">
+              <Button href={resolve('/contact')} variant="primary" size="md">
+                <Icon slot="leading" name="lucide:mail" size="sm" />
+                Contact Guy
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Container>
+  </section>
+</Layout>
+
+<script>
+  // Show/hide custom reason input based on dropdown selection
+  const purposeSelect = document.getElementById('call-purpose') as HTMLSelectElement;
+  const customReasonWrapper = document.getElementById('custom-reason-wrapper');
+  const customReasonInput = document.getElementById('custom-reason') as HTMLInputElement;
+  const calcomIframe = document.getElementById('calcom-iframe') as HTMLIFrameElement;
+
+  function updateCustomReasonVisibility() {
+    if (purposeSelect.value === 'other') {
+      customReasonWrapper?.classList.remove('hidden');
+      customReasonInput?.focus();
+    } else {
+      customReasonWrapper?.classList.add('hidden');
+      if (customReasonInput) customReasonInput.value = '';
+    }
+  }
+
+  // Update Cal.com iframe URL with purpose parameter
+  function updateCalcomUrl() {
+    if (!calcomIframe) return;
+    
+    const baseUrl = calcomIframe.src.split('?')[0];
+    const params = new URLSearchParams();
+    
+    if (purposeSelect.value === 'other' && customReasonInput?.value) {
+      params.set('reason', customReasonInput.value);
+    } else {
+      params.set('reason', purposeSelect.value);
+    }
+    
+    calcomIframe.src = `${baseUrl}?${params.toString()}`;
+  }
+
+  purposeSelect?.addEventListener('change', () => {
+    updateCustomReasonVisibility();
+    updateCalcomUrl();
+  });
+
+  customReasonInput?.addEventListener('input', updateCalcomUrl);
+
+  // Initialize on page load
+  updateCustomReasonVisibility();
+</script>

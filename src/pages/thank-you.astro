@@ -1,0 +1,56 @@
+---
+/**
+ * /thank-you — destination after a successful /contact form submission.
+ * Web3Forms redirects here on submit success. noindex so it doesn't pollute
+ * search results.
+ */
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/ds/Container.astro';
+import Heading from '../components/ds/Heading.astro';
+import Tag from '../components/ds/Tag.astro';
+import Button from '../components/ds/Button.astro';
+import Icon from '../components/ds/Icon.astro';
+---
+
+<Layout
+  title="Thank you"
+  description="Your message has been sent. Guy will read it personally and reply within a few days."
+  noindex
+>
+  <section class="pt-32 pb-32 sm:pt-40">
+    <Container>
+      <div class="text-center max-w-2xl mx-auto">
+        <Tag tone="accent" class="mb-6">Sent</Tag>
+
+        <div
+          class="mx-auto mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-accent/20 ring-1 ring-inset ring-accent/40"
+          aria-hidden="true"
+        >
+          <Icon name="lucide:check" size="2xl" tone="accent" />
+        </div>
+
+        <Heading level={1} size="2xl" tone="ink">
+          Message on its way
+        </Heading>
+
+        <p class="mt-6 text-lg text-ink-muted leading-relaxed">
+          Guy reads every message personally and replies within a few days.
+          If your inquiry is urgent or time-sensitive, please mention that in
+          the body — events booked within a week's notice especially benefit
+          from a heads-up.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Button href="/" variant="primary" size="md">
+            <Icon slot="leading" name="lucide:arrow-left" size="sm" />
+            Back home
+          </Button>
+          <Button href="/music" variant="ghost" size="md">
+            While you wait, listen
+            <Icon slot="trailing" name="lucide:volume-2" size="sm" />
+          </Button>
+        </div>
+      </div>
+    </Container>
+  </section>
+</Layout>
