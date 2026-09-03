@@ -33,6 +33,7 @@ interface Service {
   bullets: string[];
   pricing: string[];                // multi-line so transport fees can sit on their own row
   cta: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
 }
 
 const services: Service[] = [
@@ -54,7 +55,8 @@ const services: Service[] = [
       "Most students are children, but adults are equally welcome.",
     ],
     pricing: ['$35 per 30-minute lesson'],
-    cta: { label: 'Book a free intro meeting', href: '/interview' },
+    cta: { label: 'Book free intro meeting', href: '/interview' },
+    secondaryCta: { label: 'Inquire by email', href: '/contact' },
   },
   {
     // TODO(travel-radius): add a bullet for Guy's travel-distance stipulation
@@ -82,7 +84,8 @@ const services: Service[] = [
       '+ $25 one-time equipment-transport fee',
       '+ $5 per additional 50 miles traveled',
     ],
-    cta: { label: 'Inquire about an event', href: '/contact' },
+    cta: { label: 'Book event directly', href: '/book-event' },
+    secondaryCta: { label: 'Custom inquiry', href: '/contact' },
   },
   {
     id: 'songwriter-collab',
@@ -177,6 +180,17 @@ const services: Service[] = [
                 {s.cta.label}
                 <Icon slot="trailing" name="lucide:arrow-right" size="sm" />
               </Button>
+              {s.secondaryCta && (
+                <Button
+                  href={resolve(s.secondaryCta.href)}
+                  variant="outline"
+                  size="sm"
+                  class="mt-2 w-full"
+                >
+                  {s.secondaryCta.label}
+                  <Icon slot="trailing" name="lucide:mail" size="xs" />
+                </Button>
+              )}
             </aside>
           </article>
         ))}
@@ -184,32 +198,34 @@ const services: Service[] = [
     </Container>
   </section>
 
-  {/* How to book — three paths */}
+  {/* How to book — four paths */}
   <section class="pb-32">
     <Container>
       <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-8 sm:p-10">
         <Tag tone="accent" class="mb-3">How to book</Tag>
         <Heading level={2} size="lg" class="max-w-xl">
-          Three ways to get started
+          Four ways to get started
         </Heading>
         <p class="mt-3 text-sm text-ink-muted max-w-lg">
-          Whether you're an existing student or looking to join, here's how to move forward.
+          Whether you're an existing student, booking an intro, reserving live music for an event, or joining the waitlist.
         </p>
 
-        <div class="mt-8 grid gap-6 sm:grid-cols-3">
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {/* Path 1: Existing students */}
           <a
             href={resolve('/reschedule')}
-            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-primary/40 transition-colors"
+            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-primary/40 transition-colors flex flex-col justify-between"
           >
-            <Icon name="lucide:calendar-clock" size="lg" tone="primary" class="mb-4" />
-            <Heading level={3} size="sm" tone="ink">
-              Existing student?
-            </Heading>
-            <p class="mt-2 text-sm text-ink-muted leading-relaxed">
-              Reschedule a lesson or book a makeup session. Pick a time that works for you.
-            </p>
-            <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
+            <div>
+              <Icon name="lucide:calendar-clock" size="lg" tone="primary" class="mb-4" />
+              <Heading level={3} size="sm" tone="ink">
+                Reschedule Lesson
+              </Heading>
+              <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+                Existing students: reschedule a lesson or grab a makeup slot.
+              </p>
+            </div>
+            <span class="mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
               Reschedule
               <Icon name="lucide:arrow-right" size="xs" />
             </span>
@@ -218,31 +234,55 @@ const services: Service[] = [
           {/* Path 2: New students */}
           <a
             href={resolve('/interview')}
-            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-primary/40 transition-colors"
+            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-primary/40 transition-colors flex flex-col justify-between"
           >
-            <Icon name="lucide:calendar-check" size="lg" tone="accent" class="mb-4" />
-            <Heading level={3} size="sm" tone="ink">
-              New student?
-            </Heading>
-            <p class="mt-2 text-sm text-ink-muted leading-relaxed">
-              Book a free intro meeting — no commitment, just a conversation about goals.
-            </p>
-            <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
+            <div>
+              <Icon name="lucide:calendar-check" size="lg" tone="accent" class="mb-4" />
+              <Heading level={3} size="sm" tone="ink">
+                Free Intro Meeting
+              </Heading>
+              <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+                Prospective students: book a 15–20 min conversation about goals.
+              </p>
+            </div>
+            <span class="mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary group-hover:gap-2 transition-all">
               Book intro
               <Icon name="lucide:arrow-right" size="xs" />
             </span>
           </a>
 
-          {/* Path 3: Waitlist (Phase B) */}
-          <div class="rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 opacity-70">
-            <Icon name="lucide:list-ordered" size="lg" tone="ink-muted" class="mb-4" />
-            <Heading level={3} size="sm" tone="ink">
-              Join the waitlist
-            </Heading>
-            <p class="mt-2 text-sm text-ink-muted leading-relaxed">
-              When slots are full, join the waitlist and we'll notify you when a spot opens.
-            </p>
-            <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-ink-muted">
+          {/* Path 3: Book Event Directly */}
+          <a
+            href={resolve('/book-event')}
+            class="group rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 hover:ring-secondary/40 transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <Icon name="lucide:sparkles" size="lg" tone="secondary" class="mb-4" />
+              <Heading level={3} size="sm" tone="ink">
+                Book Live Event
+              </Heading>
+              <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+                Reserve live piano performance for weddings, banquets, or dinners.
+              </p>
+            </div>
+            <span class="mt-6 inline-flex items-center gap-1 text-sm font-medium text-secondary group-hover:gap-2 transition-all">
+              Book event
+              <Icon name="lucide:arrow-right" size="xs" />
+            </span>
+          </a>
+
+          {/* Path 4: Waitlist (Phase B) */}
+          <div class="rounded-xl bg-night/60 ring-1 ring-ink/10 p-6 opacity-75 flex flex-col justify-between">
+            <div>
+              <Icon name="lucide:list-ordered" size="lg" tone="ink-muted" class="mb-4" />
+              <Heading level={3} size="sm" tone="ink">
+                Student Waitlist
+              </Heading>
+              <p class="mt-2 text-sm text-ink-muted leading-relaxed">
+                When slots are full, join the waitlist with real-time queue position.
+              </p>
+            </div>
+            <span class="mt-6 inline-flex items-center gap-1 text-sm font-medium text-ink-muted">
               Coming soon
               <Icon name="lucide:clock" size="xs" />
             </span>

@@ -15,6 +15,11 @@ import Tag from '../components/ds/Tag.astro';
 import Icon from '../components/ds/Icon.astro';
 import EventCard from '../components/app/EventCard.astro';
 
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+
 const now = Date.now();
 
 const upcoming = (await getCollection('events', ({ data }) =>
@@ -41,7 +46,9 @@ const past = (await getCollection('events', ({ data }) =>
       <p class="mt-6 max-w-2xl text-lg text-ink-muted leading-relaxed">
         Upcoming concerts, recitals, and private events — plus an archive of
         past performances. For booking inquiries,
-        <a href="/contact" class="text-primary hover:text-primary-soft underline underline-offset-4">get in touch</a>.
+        <a href={resolve('/book-event')} class="text-primary hover:text-primary-soft underline underline-offset-4">book directly</a>
+        or
+        <a href={resolve('/contact')} class="text-primary hover:text-primary-soft underline underline-offset-4">send an inquiry</a>.
       </p>
     </Container>
   </section>
@@ -65,11 +72,23 @@ const past = (await getCollection('events', ({ data }) =>
           <Icon name="lucide:calendar-clock" size="xl" tone="ink-muted" class="mx-auto" />
           <p class="mt-4 text-ink-muted">
             No public performances on the books right now.
-            <a href="/contact" class="text-primary hover:text-primary-soft underline underline-offset-4 ml-1">
-              Get in touch
-            </a>
-            about a private booking.
           </p>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={resolve('/book-event')}
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-night text-sm font-medium hover:bg-primary-soft transition-colors"
+            >
+              <Icon name="lucide:sparkles" size="xs" />
+              Book live event music
+            </a>
+            <a
+              href={resolve('/contact')}
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-haze ring-1 ring-ink/15 text-ink text-sm font-medium hover:bg-night transition-colors"
+            >
+              <Icon name="lucide:mail" size="xs" />
+              Inquire
+            </a>
+          </div>
         </div>
       )}
     </Container>
