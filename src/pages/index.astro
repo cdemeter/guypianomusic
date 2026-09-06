@@ -63,7 +63,10 @@ const upcomingEvents = (await getCollection('events', ({ data }) =>
       <div class="mt-10 flex flex-wrap items-center gap-4">
         {/* These components resolve BASE_URL themselves — pass raw paths. */}
         <ListenButton href="/music" size="lg" />
-        <BookLessonButton href="/interview" size="lg" />
+        <BookLessonButton href="/interview" size="lg">
+          <Icon name="lucide:calendar-check" size="md" />
+          Book / Inquire
+        </BookLessonButton>
       </div>
     </Container>
   </section>
@@ -156,7 +159,10 @@ const upcomingEvents = (await getCollection('events', ({ data }) =>
           precedes any commitment — no pressure, just a conversation about goals.
         </p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <BookLessonButton href="/interview" size="md" />
+          <BookLessonButton href="/interview" size="md">
+            <Icon name="lucide:calendar-check" size="sm" />
+            Book / Inquire
+          </BookLessonButton>
           <Button href={resolve('/about')} variant="ghost" size="md">
             About Guy
             <Icon slot="trailing" name="lucide:arrow-right" size="sm" />

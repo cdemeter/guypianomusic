@@ -114,7 +114,10 @@ const facts: { label: string; value: string }[] = [
           </Prose>
 
           <div class="mt-10 flex flex-wrap items-center gap-4">
-            <BookLessonButton href="/interview" size="md" />
+            <BookLessonButton href="/interview" size="md">
+              <Icon name="lucide:calendar-check" size="sm" />
+              Book / Inquire
+            </BookLessonButton>
             <Button href={resolve('/contact')} variant="ghost" size="md">
               Press / booking
               <Icon slot="trailing" name="lucide:mail" size="sm" />
