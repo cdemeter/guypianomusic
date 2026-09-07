@@ -1,0 +1,63 @@
+fragment HeroParts on Hero {
+  __typename
+  order
+  type
+  src
+  alt
+  caption
+  ctaLabel
+  ctaHref
+  body
+}
+
+fragment TracksParts on Tracks {
+  __typename
+  title
+  releaseDate
+  coverArt
+  audioSample
+  smartLink
+  featured
+  streamingLinks {
+    __typename
+    spotify
+    appleMusic
+    amazonMusic
+    youtubeMusic
+    tidal
+    deezer
+    bandcamp
+    soundcloud
+  }
+  body
+}
+
+fragment EventsParts on Events {
+  __typename
+  title
+  date
+  venue
+  city
+  ticketUrl
+  status
+  body
+}
+
+fragment GalleryParts on Gallery {
+  __typename
+  caption
+  type
+  src
+  thumbnail
+  order
+  body
+}
+
+fragment PressParts on Press {
+  __typename
+  quote
+  source
+  date
+  link
+  body
+}

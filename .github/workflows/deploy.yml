@@ -23,7 +23,20 @@ jobs:
         run: npm ci
 
       - name: Build static site (Astro → dist/)
-        run: npm run build
+        run: |
+          if [ -n "${{ secrets.TINA_CLIENT_ID }}" ]; then
+            npm run build:tina
+          else
+            npm run build
+          fi
+        env:
+          TINA_CLIENT_ID: ${{ secrets.TINA_CLIENT_ID }}
+          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
+          TINA_BRANCH: master
+          CALCOM_RESCHEDULE_URL: ${{ secrets.CALCOM_RESCHEDULE_URL }}
+          CALCOM_INTERVIEW_URL: ${{ secrets.CALCOM_INTERVIEW_URL }}
+          CALCOM_EVENT_URL: ${{ secrets.CALCOM_EVENT_URL }}
+          PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_ACCESS_KEY }}
 
       - name: Deploy dist/ to production root
         uses: wlixcc/SFTP-Deploy-Action@v1.2.4
@@ -54,9 +67,21 @@ jobs:
         run: npm ci
 
       - name: Build static site (Astro → dist/, base=/stg/)
-        run: npm run build
+        run: |
+          if [ -n "${{ secrets.TINA_CLIENT_ID }}" ]; then
+            npm run build:tina
+          else
+            npm run build
+          fi
         env:
           BASE_URL: /stg/
+          TINA_CLIENT_ID: ${{ secrets.TINA_CLIENT_ID }}
+          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
+          TINA_BRANCH: staging
+          CALCOM_RESCHEDULE_URL: ${{ secrets.CALCOM_RESCHEDULE_URL }}
+          CALCOM_INTERVIEW_URL: ${{ secrets.CALCOM_INTERVIEW_URL }}
+          CALCOM_EVENT_URL: ${{ secrets.CALCOM_EVENT_URL }}
+          PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_ACCESS_KEY }}
 
       - name: Deploy dist/ to /stg/
         uses: wlixcc/SFTP-Deploy-Action@v1.2.4
