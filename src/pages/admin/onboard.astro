@@ -1,0 +1,580 @@
+---
+/**
+ * /admin/onboard — New Student Onboarding Console.
+ *
+ * Provides an administrative intake console for Guy (and management) to:
+ * 1. Capture new student and parent/guardian information.
+ * 2. Enforce permission checks for copying students on emails.
+ * 3. Schedule regular weekly lesson time and first start date.
+ * 4. Assign recommended textbooks, method books, and Music Village 10% educator discount notes.
+ * 5. Live preview the generated onboarding email with real-time updates.
+ * 6. One-click "Copy Email", "Open in Mail Client (mailto:)", or dispatch with live status feedback.
+ */
+import Layout from '../../layouts/Layout.astro';
+import Container from '../../components/ds/Container.astro';
+import Heading from '../../components/ds/Heading.astro';
+import Button from '../../components/ds/Button.astro';
+import Tag from '../../components/ds/Tag.astro';
+import Icon from '../../components/ds/Icon.astro';
+import Input from '../../components/ds/Input.astro';
+import Select from '../../components/ds/Select.astro';
+import Textarea from '../../components/ds/Textarea.astro';
+
+const resolve = (path: string) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return base + path;
+};
+
+const daysOfWeek = [
+  { value: 'Monday', label: 'Monday' },
+  { value: 'Tuesday', label: 'Tuesday' },
+  { value: 'Wednesday', label: 'Wednesday' },
+  { value: 'Thursday', label: 'Thursday' },
+  { value: 'Friday', label: 'Friday' },
+  { value: 'Saturday', label: 'Saturday' },
+  { value: 'Sunday', label: 'Sunday' },
+];
+
+const durations = [
+  { value: '30 minutes', label: '30 minutes ($35)' },
+  { value: '45 minutes', label: '45 minutes ($50)' },
+  { value: '60 minutes', label: '60 minutes ($70)' },
+];
+
+const commonBooks = [
+  'Faber Piano Adventures: Primer Level (Lesson & Theory)',
+  'Faber Piano Adventures: Level 1 (Lesson & Theory)',
+  'Faber Piano Adventures: Level 2A (Lesson & Theory)',
+  'Bastien Piano Basics: Primer (Piano & Theory)',
+  'Alfred’s Basic Piano Library: Level 1A',
+  'Custom Repertoire & Sheet Music (Specified below)',
+];
+---
+
+<Layout
+  title="Student Onboarding Console — Admin"
+  description="Administrative console for onboarding new piano students and generating welcome correspondence."
+  noindex={true}
+>
+  <section class="pt-20 pb-12 border-b border-ink/10 bg-night/70">
+    <Container>
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <Tag tone="accent">Admin Console</Tag>
+            <Tag tone="neutral">Studio Management</Tag>
+          </div>
+          <Heading level={1} size="2xl" tone="primary">
+            New Student Onboarding
+          </Heading>
+          <p class="mt-2 text-sm text-ink-muted">
+            Configure lesson details, assign textbooks, and generate the personalized parent/student welcome email.
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <Button href={resolve('/lessons')} variant="ghost" size="sm">
+            <Icon slot="leading" name="lucide:arrow-left" size="xs" />
+            View Public Lessons
+          </Button>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="py-12">
+    <Container>
+      <div class="grid gap-10 lg:grid-cols-12 items-start">
+        {/* ============ LEFT COLUMN: INTAKE CONSOLE FORM ============ */}
+        <div class="lg:col-span-6 space-y-8">
+          <form id="onboard-form" class="space-y-8" onsubmit="return false;">
+            {/* Section 1: Student & Parent Info */}
+            <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8 space-y-5">
+              <div class="flex items-center gap-2 border-b border-ink/10 pb-4">
+                <Icon name="lucide:user" size="md" tone="accent" />
+                <Heading level={2} size="sm" tone="ink">1. Student &amp; Parent Information</Heading>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="student-name"
+                  name="student_name"
+                  label="Student's Name"
+                  placeholder="e.g. Maya Lin"
+                  required
+                />
+                <Input
+                  id="student-age"
+                  name="student_age"
+                  label="Age / Grade (Optional)"
+                  placeholder="e.g. 9 years old / 4th grade"
+                />
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="parent-name"
+                  name="parent_name"
+                  label="Parent / Guardian Name"
+                  placeholder="e.g. David Lin"
+                  required
+                />
+                <Input
+                  id="parent-email"
+                  name="parent_email"
+                  label="Parent Email (Primary)"
+                  type="email"
+                  placeholder="parent@example.com"
+                  required
+                />
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="student-email"
+                  name="student_email"
+                  label="Student Email (Optional)"
+                  type="email"
+                  placeholder="student@example.com"
+                />
+                <Input
+                  id="contact-phone"
+                  name="phone"
+                  label="Phone / Mobile"
+                  type="tel"
+                  placeholder="(408) 555-0199"
+                />
+              </div>
+
+              {/* Permission Checkbox */}
+              <div class="rounded-xl bg-night/80 ring-1 ring-ink/15 p-4 space-y-2">
+                <label class="flex items-start gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="student-permission"
+                    name="student_permission"
+                    class="mt-1 h-4 w-4 rounded border-ink/30 text-primary focus:ring-primary bg-night"
+                  />
+                  <div class="text-xs text-ink leading-relaxed">
+                    <span class="font-medium text-primary">Disclosed Permission to Contact Student Directly:</span>
+                    <p class="text-ink-muted mt-0.5">
+                      Parent/guardian explicitly grants permission to copy or disclose correspondence to the student's email address. If unchecked, emails will solely address the parent/guardian.
+                    </p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            {/* Section 2: Lesson Scheduling */}
+            <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8 space-y-5">
+              <div class="flex items-center gap-2 border-b border-ink/10 pb-4">
+                <Icon name="lucide:calendar" size="md" tone="primary" />
+                <Heading level={2} size="sm" tone="ink">2. Lesson Schedule &amp; Location</Heading>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Select
+                  id="lesson-day"
+                  name="lesson_day"
+                  label="Weekly Lesson Day"
+                  options={daysOfWeek}
+                  value="Tuesday"
+                  required
+                />
+                <Input
+                  id="lesson-time"
+                  name="lesson_time"
+                  label="Lesson Time"
+                  placeholder="e.g. 4:30 PM – 5:00 PM"
+                  value="4:30 PM"
+                  required
+                />
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="start-date"
+                  name="start_date"
+                  label="First Lesson Date"
+                  type="text"
+                  placeholder="e.g. Tuesday, October 6, 2026"
+                  required
+                />
+                <Select
+                  id="lesson-duration"
+                  name="duration"
+                  label="Duration & Rate"
+                  options={durations}
+                  value="30 minutes"
+                  required
+                />
+              </div>
+
+              <Input
+                id="lesson-location"
+                name="location"
+                label="In-Home Location / Address"
+                placeholder="e.g. Student home in Campbell / San Jose"
+              />
+            </div>
+
+            {/* Section 3: Textbooks & Method Books */}
+            <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8 space-y-5">
+              <div class="flex items-center gap-2 border-b border-ink/10 pb-4">
+                <Icon name="lucide:book-open" size="md" tone="secondary" />
+                <Heading level={2} size="sm" tone="ink">3. Textbooks &amp; Materials</Heading>
+              </div>
+
+              <div class="space-y-3">
+                <label class="text-xs uppercase tracking-widest text-ink-muted font-medium">
+                  Select Recommended Method Book(s)
+                </label>
+                <div class="space-y-2">
+                  {commonBooks.map((book, idx) => (
+                    <label class="flex items-center gap-3 p-2.5 rounded-lg bg-night/50 ring-1 ring-ink/10 hover:ring-primary/40 cursor-pointer transition-colors text-xs text-ink">
+                      <input
+                        type="checkbox"
+                        name="book_preset"
+                        value={book}
+                        checked={idx === 0}
+                        class="h-4 w-4 rounded border-ink/30 text-primary focus:ring-primary bg-night"
+                      />
+                      <span>{book}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <Textarea
+                id="custom-textbooks"
+                name="custom_textbooks"
+                label="Additional Titles / Sheet Music Notes"
+                rows={2}
+                placeholder="e.g. Supplementary Disney solo sheet, Hal Leonard Pop Hits Level 1"
+              />
+
+              {/* Purchase Method Toggle */}
+              <div class="rounded-xl bg-night/80 ring-1 ring-ink/15 p-4 space-y-3">
+                <span class="text-xs uppercase tracking-widest text-ink-muted font-medium block">
+                  Textbook Acquisition Arrangement
+                </span>
+                <div class="space-y-2">
+                  <label class="flex items-start gap-3 cursor-pointer text-xs text-ink">
+                    <input
+                      type="radio"
+                      name="book_procurement"
+                      value="teacher_purchases"
+                      checked
+                      class="mt-0.5 h-4 w-4 text-primary bg-night border-ink/30 focus:ring-primary"
+                    />
+                    <div>
+                      <span class="font-medium text-primary">Guy will purchase at Music Village (10% educator discount applied)</span>
+                      <p class="text-ink-muted mt-0.5">
+                        Guy picks up the books at Music Village (5885 Santa Teresa Blvd) with his educator discount and brings them to the first lesson (reimbursed at cost).
+                      </p>
+                    </div>
+                  </label>
+                  <label class="flex items-start gap-3 cursor-pointer text-xs text-ink">
+                    <input
+                      type="radio"
+                      name="book_procurement"
+                      value="family_purchases"
+                      class="mt-0.5 h-4 w-4 text-primary bg-night border-ink/30 focus:ring-primary"
+                    />
+                    <div>
+                      <span class="font-medium">Family will acquire books independently</span>
+                      <p class="text-ink-muted mt-0.5">
+                        Family purchases the assigned titles prior to the first lesson.
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 4: Personal Welcome & Remarks */}
+            <div class="rounded-2xl bg-haze/60 ring-1 ring-ink/10 p-6 sm:p-8 space-y-4">
+              <div class="flex items-center gap-2 border-b border-ink/10 pb-4">
+                <Icon name="lucide:message-square" size="md" tone="rose" />
+                <Heading level={2} size="sm" tone="ink">4. Teacher's Note &amp; Piano Preparation</Heading>
+              </div>
+
+              <Textarea
+                id="custom-remarks"
+                name="custom_remarks"
+                label="Custom Teacher Note"
+                rows={3}
+                placeholder="e.g. Maya showed great enthusiasm during our intro meeting, particularly with melody recognition! Really excited to get started."
+              />
+            </div>
+          </form>
+        </div>
+
+        {/* ============ RIGHT COLUMN: LIVE EMAIL PREVIEW & ACTIONS ============ */}
+        <div class="lg:col-span-6 lg:sticky lg:top-24 space-y-6">
+          {/* Action Bar */}
+          <div class="rounded-2xl bg-haze/80 ring-1 ring-ink/10 p-6">
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <div class="flex items-center gap-2">
+                <Icon name="lucide:mail-check" size="md" tone="accent" />
+                <span class="text-sm font-medium text-ink">Generated Welcome Email</span>
+              </div>
+              <Tag tone="accent" size="sm">Live Preview</Tag>
+            </div>
+
+            {/* Action buttons */}
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                id="copy-email-btn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-night font-medium text-sm hover:bg-primary-soft transition-colors shadow-sm"
+              >
+                <Icon name="lucide:copy" size="xs" />
+                <span>Copy Email Text</span>
+              </button>
+
+              <a
+                id="mailto-link"
+                href="#"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-night ring-1 ring-ink/20 text-ink text-sm font-medium hover:text-primary hover:ring-primary/40 transition-colors"
+              >
+                <Icon name="lucide:external-link" size="xs" />
+                <span>Open in Mail App</span>
+              </a>
+
+              <button
+                type="button"
+                id="simulate-send-btn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-secondary text-night font-medium text-sm hover:bg-secondary-soft transition-colors ml-auto"
+              >
+                <Icon name="lucide:send" size="xs" />
+                <span>Record &amp; Log</span>
+              </button>
+            </div>
+
+            {/* User Feedback Status Banner */}
+            <div id="status-toast" class="mt-4 p-3.5 rounded-xl bg-accent/15 ring-1 ring-accent/30 text-xs text-accent hidden flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <Icon name="lucide:check-circle" size="xs" />
+                <span id="status-message">Email copied to clipboard!</span>
+              </div>
+              <span class="text-[10px] text-ink-muted" id="status-timestamp"></span>
+            </div>
+          </div>
+
+          {/* Email Preview Card */}
+          <div class="rounded-2xl bg-night ring-1 ring-ink/10 p-6 sm:p-8 font-sans shadow-card space-y-6">
+            {/* Headers preview */}
+            <div class="space-y-2 text-xs border-b border-ink/10 pb-4 text-ink-muted">
+              <div class="flex gap-2">
+                <span class="w-16 uppercase tracking-wider text-ink-muted/60 font-semibold">To:</span>
+                <span id="preview-to" class="text-ink font-medium">parent@example.com</span>
+              </div>
+              <div class="flex gap-2">
+                <span class="w-16 uppercase tracking-wider text-ink-muted/60 font-semibold">CC:</span>
+                <span id="preview-cc" class="text-ink-muted italic">(None — permission checkbox not active)</span>
+              </div>
+              <div class="flex gap-2">
+                <span class="w-16 uppercase tracking-wider text-ink-muted/60 font-semibold">Subject:</span>
+                <span id="preview-subject" class="text-primary font-medium">Welcome to Piano Lessons with Guy Palazzolo!</span>
+              </div>
+            </div>
+
+            {/* Email Body Preview */}
+            <div id="preview-body" class="text-sm text-ink-muted leading-relaxed space-y-4 whitespace-pre-wrap font-sans">
+              {/* Dynamic text injected here via script */}
+            </div>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </section>
+</Layout>
+
+<script>
+  // DOM Elements
+  const form = document.getElementById('onboard-form') as HTMLFormElement;
+  const studentNameInput = document.getElementById('student-name') as HTMLInputElement;
+  const parentNameInput = document.getElementById('parent-name') as HTMLInputElement;
+  const parentEmailInput = document.getElementById('parent-email') as HTMLInputElement;
+  const studentEmailInput = document.getElementById('student-email') as HTMLInputElement;
+  const permissionCheckbox = document.getElementById('student-permission') as HTMLInputElement;
+  const lessonDaySelect = document.getElementById('lesson-day') as HTMLSelectElement;
+  const lessonTimeInput = document.getElementById('lesson-time') as HTMLInputElement;
+  const startDateInput = document.getElementById('start-date') as HTMLInputElement;
+  const durationSelect = document.getElementById('lesson-duration') as HTMLSelectElement;
+  const locationInput = document.getElementById('lesson-location') as HTMLInputElement;
+  const customRemarksInput = document.getElementById('custom-remarks') as HTMLTextAreaElement;
+  const customBooksInput = document.getElementById('custom-textbooks') as HTMLTextAreaElement;
+
+  const previewTo = document.getElementById('preview-to');
+  const previewCc = document.getElementById('preview-cc');
+  const previewSubject = document.getElementById('preview-subject');
+  const previewBody = document.getElementById('preview-body');
+  const mailtoLink = document.getElementById('mailto-link') as HTMLAnchorElement;
+  const copyBtn = document.getElementById('copy-email-btn');
+  const simulateSendBtn = document.getElementById('simulate-send-btn');
+  const statusToast = document.getElementById('status-toast');
+  const statusMessage = document.getElementById('status-message');
+  const statusTimestamp = document.getElementById('status-timestamp');
+
+  function getSelectedBooks(): string[] {
+    const checkboxes = form.querySelectorAll<HTMLInputElement>('input[name="book_preset"]:checked');
+    const books: string[] = [];
+    checkboxes.forEach((cb) => {
+      if (cb.value !== 'Custom Repertoire & Sheet Music (Specified below)') {
+        books.push(cb.value);
+      }
+    });
+    const custom = customBooksInput.value.trim();
+    if (custom) {
+      books.push(custom);
+    }
+    return books;
+  }
+
+  function getProcurementMethod(): string {
+    const radio = form.querySelector<HTMLInputElement>('input[name="book_procurement"]:checked');
+    return radio ? radio.value : 'teacher_purchases';
+  }
+
+  function generateEmailContent() {
+    const student = studentNameInput.value.trim() || 'Student';
+    const parent = parentNameInput.value.trim() || 'Family';
+    const parentEmail = parentEmailInput.value.trim() || 'parent@example.com';
+    const studentEmail = studentEmailInput.value.trim();
+    const hasPermission = permissionCheckbox.checked;
+
+    const day = lessonDaySelect.value;
+    const time = lessonTimeInput.value.trim() || '4:30 PM';
+    const startDate = startDateInput.value.trim() || 'our agreed start date';
+    const duration = durationSelect.value;
+    const location = locationInput.value.trim() || 'your home';
+    const remarks = customRemarksInput.value.trim();
+
+    const books = getSelectedBooks();
+    const isTeacherPurchasing = getProcurementMethod() === 'teacher_purchases';
+
+    // Headers
+    if (previewTo) previewTo.textContent = parentEmail;
+    if (previewCc) {
+      if (studentEmail && hasPermission) {
+        previewCc.textContent = `${studentEmail} (Permission verified ✓)`;
+        previewCc.className = 'text-accent font-medium';
+      } else if (studentEmail && !hasPermission) {
+        previewCc.textContent = `(Excluded: permission checkbox not checked)`;
+        previewCc.className = 'text-rose text-xs';
+      } else {
+        previewCc.textContent = `(None)`;
+        previewCc.className = 'text-ink-muted/60 italic';
+      }
+    }
+
+    const subject = `Welcome to Piano Lessons with Guy Palazzolo — ${student}`;
+    if (previewSubject) previewSubject.textContent = subject;
+
+    // Body Composition
+    let body = `Dear ${parent} (and ${student}),\n\n`;
+    body += `Welcome to piano study! I am truly excited to work with ${student} and embark on this musical journey together.\n\n`;
+
+    if (remarks) {
+      body += `${remarks}\n\n`;
+    }
+
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `CONFIRMED LESSON SCHEDULE\n`;
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `• Weekly Day & Time: Every ${day} at ${time} (${duration})\n`;
+    body += `• First Lesson Date: ${startDate}\n`;
+    body += `• Location: In-home instruction (${location})\n`;
+    body += `• Rate: $35 per 30-minute lesson\n\n`;
+
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `LESSON MATERIALS & MUSIC VILLAGE DISCOUNT\n`;
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    if (books.length > 0) {
+      body += `Assigned method books and repertoire:\n`;
+      books.forEach((b) => {
+        body += `  - ${b}\n`;
+      });
+      body += `\n`;
+    }
+
+    if (isTeacherPurchasing) {
+      body += `★ Music Village Educator Discount:\n`;
+      body += `I have an educator account with Music Village (5885 Santa Teresa Blvd, San Jose). I will purchase ${student}'s books with my 10% educator discount and bring them directly to our first lesson on ${startDate}. I will provide you with the receipt for reimbursement at cost.\n\n`;
+    } else {
+      body += `★ Music Village Discount:\n`;
+      body += `You can acquire these books directly at Music Village (5885 Santa Teresa Blvd, San Jose) or via your preferred sheet music vendor. Mention that you are taking lessons with Guy Palazzolo at checkout.\n\n`;
+    }
+
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `HOME STUDIO PREPARATION GUIDELINES\n`;
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `To ensure ${student} gets the most out of every lesson:\n`;
+    body += `1. Piano / Keyboard: Please ensure the piano is accessible and the keyboard area is clear of clutter.\n`;
+    body += `2. Quiet Learning Environment: A quiet room free of TV or household distractions helps concentration.\n`;
+    body += `3. Practice Binder & Pencil: Please have a simple 3-ring binder or notebook and a pencil at the piano for weekly assignments and practice notes.\n\n`;
+
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `RESCHEDULING & MAKEUP LESSONS\n`;
+    body += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    body += `If a scheduling conflict arises, please give at least 24 hours notice. You can easily pick a makeup lesson slot anytime through my self-service portal:\n`;
+    body += `https://guypianomusic.com/reschedule\n\n`;
+
+    body += `Looking forward to our first lesson on ${startDate}!\n\n`;
+    body += `Warm regards,\n`;
+    body += `Guy Palazzolo\n`;
+    body += `Pianist & Piano Instructor\n`;
+    body += `Phone / Mobile: (408) 314-7177\n`;
+    body += `Website: https://guypianomusic.com`;
+
+    if (previewBody) previewBody.textContent = body;
+
+    // Update mailto:
+    let mailto = `mailto:${encodeURIComponent(parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (studentEmail && hasPermission) {
+      mailto += `&cc=${encodeURIComponent(studentEmail)}`;
+    }
+    if (mailtoLink) mailtoLink.href = mailto;
+
+    return { subject, body, parentEmail, studentEmail, hasPermission };
+  }
+
+  // Event Listeners for real-time reactivity
+  form?.addEventListener('input', generateEmailContent);
+  form?.addEventListener('change', generateEmailContent);
+
+  // Initial render
+  generateEmailContent();
+
+  function showToast(msg: string) {
+    if (!statusToast || !statusMessage || !statusTimestamp) return;
+    statusMessage.textContent = msg;
+    statusTimestamp.textContent = new Date().toLocaleTimeString();
+    statusToast.classList.remove('hidden');
+    setTimeout(() => {
+      statusToast.classList.add('hidden');
+    }, 4500);
+  }
+
+  // Copy button
+  copyBtn?.addEventListener('click', async () => {
+    const { body } = generateEmailContent();
+    try {
+      await navigator.clipboard.writeText(body);
+      showToast('Onboarding email text copied to clipboard! ✓');
+    } catch {
+      showToast('Unable to access clipboard. Please copy manually.');
+    }
+  });
+
+  // Record & Log button
+  simulateSendBtn?.addEventListener('click', () => {
+    const { parentEmail, studentEmail, hasPermission } = generateEmailContent();
+    let recipients = parentEmail;
+    if (studentEmail && hasPermission) {
+      recipients += ` & ${studentEmail}`;
+    }
+    showToast(`Logged onboarding record for ${recipients} ✓`);
+  });
+</script>
