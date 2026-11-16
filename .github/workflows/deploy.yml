@@ -23,16 +23,8 @@ jobs:
         run: npm ci
 
       - name: Build static site (Astro → dist/)
-        run: |
-          if [ -n "${{ secrets.TINA_CLIENT_ID }}" ]; then
-            npm run build:tina
-          else
-            npm run build
-          fi
+        run: npm run build
         env:
-          TINA_CLIENT_ID: ${{ secrets.TINA_CLIENT_ID }}
-          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
-          TINA_BRANCH: master
           CALCOM_RESCHEDULE_URL: ${{ secrets.CALCOM_RESCHEDULE_URL }}
           CALCOM_INTERVIEW_URL: ${{ secrets.CALCOM_INTERVIEW_URL }}
           CALCOM_EVENT_URL: ${{ secrets.CALCOM_EVENT_URL }}
@@ -67,17 +59,9 @@ jobs:
         run: npm ci
 
       - name: Build static site (Astro → dist/, base=/stg/)
-        run: |
-          if [ -n "${{ secrets.TINA_CLIENT_ID }}" ]; then
-            npm run build:tina
-          else
-            npm run build
-          fi
+        run: npm run build
         env:
           BASE_URL: /stg/
-          TINA_CLIENT_ID: ${{ secrets.TINA_CLIENT_ID }}
-          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
-          TINA_BRANCH: staging
           CALCOM_RESCHEDULE_URL: ${{ secrets.CALCOM_RESCHEDULE_URL }}
           CALCOM_INTERVIEW_URL: ${{ secrets.CALCOM_INTERVIEW_URL }}
           CALCOM_EVENT_URL: ${{ secrets.CALCOM_EVENT_URL }}
